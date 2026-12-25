@@ -51,6 +51,7 @@ You must be a [Fanatic of Hashut](hashut.md#devotion), or this week's are sold.
 
 ## Credits and licence
 
+- **Thank you to The Old Realms team for making such a great mod: without it there would be no Dawi-Zharr.**
 - Built on **The Old Realms** by The Old Realms team.
 - By Anders Schuyler, with Claude (Anthropic) as pair programmer.
 - **scycry** created the Infernal Guard's Barred Helm, Visored Sallet, Scale Hauberk, Gauntlets, and Box and Spiked Pauldrons. The Infernal Deathmasks' hauberk and gauntlets, the Blackshard pauldrons and the Daemon-Forged and Ironsworn shoulderpads use the same models.
