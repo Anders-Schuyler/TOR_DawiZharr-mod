@@ -1,6 +1,6 @@
 # The slave economy
 
-![A worker of the Forge](img/forge_folk.jpg)
+![A smith of the Forge, from the front and from behind](img/forge_folk.jpg)
 
 Everything the Dawi Zharr build rests on slaves. They fill the mines, the altars and the front rank. They also run, riot and die, so you always need more.
 

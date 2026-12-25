@@ -2,7 +2,7 @@
 
 Only versions made for players. The source of each released one is tagged with its number.
 
-## v0.6.0 (not released yet)
+## v0.6.0 (in testing, not released yet)
 
 The first public version. For Bannerlord v1.3.15 and The Old Realms v1.3.15. It needs a new campaign.
 

@@ -67,6 +67,10 @@ The bulk of every army, about as good as orcs or the Empire's men of the same ti
 
 They crew the guns. You buy Forge-Thralls from the Taskmaster. They fight with pistols at most, so keep them behind the line.
 
+![A Forge-Thrall, a Boiler-Wright, a Daemon-Wright and a Hellsmith](img/engineers.jpg)
+
+You can tell their rank by the head: a Forge-Thrall goes bare or with his welding mask pushed up, a Boiler-Wright in a cap or open helmet at most, a Daemon-Wright behind a closed mask, a Hellsmith in a tall hat.
+
 <!-- table: troops engineers -->
 
 | Troop | Tier | Fights as | Rises to | Blackshard to rise to it |

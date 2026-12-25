@@ -25,8 +25,8 @@ namespace TOR_DawiZharr
         // material, Vector Argument (flicker randomness, flicker speed, flicker power, glow strength)
         private static readonly Dictionary<string, (float X, float Y, float Z, float W)> Glow = new()
         {
-            // its glow map is at 0.35 strength (MoltenMaskGlow.cs), so 6 is about 2: the full 6 glared (Anders 2026-12-24)
-            ["dz_infernal_helm_molten_001"] = (0f, 0f, 0f, 6f),
+            // published with 2 since 2026-12-25: the earlier 6 burned out white (Anders 2026-12-24)
+            ["dz_infernal_helm_molten_001"] = (0f, 0f, 0f, 2f),
             // the Blazing Beards' glowing beards (2026-12-09, build_blazing_beards.py): a flicker like embers
             // (the shader multiplies w by |sin| * 0.6 * power, so about 0.6 w on average)
             ["dz_blazing_dwarf_beard_001"] = (1f, 0.8f, 1.6f, 4f),

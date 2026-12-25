@@ -300,7 +300,6 @@ namespace TOR_DawiZharr
             Try(() => BannerIcons.FixMaterial()); // alpha settings of our banner material, before any banner is drawn
             Try(() => UntintedBeardParts.Apply()); // tusks and braid bands keep their colour whatever the hair colour
             Try(() => HobgoblinCloth.Apply()); // the hobgoblins' cloth is lit in the shade
-            Try(() => MoltenMaskGlow.Apply()); // the molten mask no longer burns out white
             ModLog.ShowPending();
         }
     }
