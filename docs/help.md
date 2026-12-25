@@ -52,7 +52,9 @@ You must be a [Fanatic of Hashut](hashut.md#devotion), or this week's are sold.
 ## Credits and licence
 
 - Built on **The Old Realms** by The Old Realms team.
-- By Anders Schuyler, with Claude (Anthropic) as pair programmer. Who made which models and pictures stands on the mod's own page.
+- By Anders Schuyler, with Claude (Anthropic) as pair programmer.
+- **scycry** created the Infernal Guard's Barred Helm, Visored Sallet, Scale Hauberk, Gauntlets, and Box and Spiked Pauldrons. The Infernal Deathmasks' hauberk and gauntlets, the Blackshard pauldrons and the Daemon-Forged and Ironsworn shoulderpads use the same models.
+- Who made the other models and the pictures stands on the mod's own page.
 - [The C# source](https://github.com/Anders-Schuyler/TOR_DawiZharr-mod) is under the GNU General Public License v3.0. The mod's models, textures and data are not.
 
 Warhammer, the Dawi-Zharr and related names belong to Games Workshop. This is a free, unofficial fan mod, not endorsed by Games Workshop or TaleWorlds.

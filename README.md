@@ -61,6 +61,7 @@ art tools. "Anders" is the mod's author; a date beside the name marks a decision
 
 - Built on **The Old Realms** by The Old Realms team.
 - By Anders Schuyler, with Claude (Anthropic) as pair programmer.
-- Who made which models and pictures stands on the mod's own page.
+- **scycry** created the Infernal Guard's Barred Helm, Visored Sallet, Scale Hauberk, Gauntlets, and Box and Spiked Pauldrons. The Infernal Deathmasks' hauberk and gauntlets, the Blackshard pauldrons and the Daemon-Forged and Ironsworn shoulderpads use the same models.
+- Who made the other models and the pictures stands on the mod's own page.
 
 Warhammer, the Dawi-Zharr and related names belong to Games Workshop. This is a free, unofficial fan mod, not endorsed by Games Workshop or TaleWorlds.
