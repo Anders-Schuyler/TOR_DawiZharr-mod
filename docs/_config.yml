@@ -1,0 +1,29 @@
+# The player guide as a website (GitHub Pages: Settings, Pages, Deploy from a branch, main, /docs).
+title: Dawi Zharr player guide
+description: How to play the chaos dwarfs in The Old Realms, a mod for Mount & Blade II Bannerlord
+version: 0.6.0
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+nav:
+  - { page: index, name: Start here }
+  - { page: troops, name: Troops }
+  - { page: forge, name: The Forge and your rank }
+  - { page: blackshard, name: Blackshard }
+  - { page: slaves, name: The slave economy }
+  - { page: guns, name: The great guns }
+  - { page: machines, name: Steam engines }
+  - { page: careers, name: Careers }
+  - { page: hashut, name: Hashut's gifts }
+  - { page: standards, name: Standards }
+  - { page: lands, name: Leaders and lands }
+  - { page: help, name: Help }

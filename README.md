@@ -3,7 +3,9 @@
 The C# source of **TOR Dawi Zharr**, a submod for [The Old Realms](https://github.com/TheOldRealms/TOR_Core) (Mount & Blade II: Bannerlord). It adds the chaos dwarfs of Zharr-Naggrund to the campaign as a full
 kingdom: three clans with their own troops, sorcerers, war machines, religion and careers, and a way to play as one of them.
 
-This repository holds **only the source of the mod's DLL**. To play you need the finished mod, not these files: it is made for the Steam Workshop and is not public there yet. The link will stand here.
+**New to the mod? Read the [player guide](docs/index.md):** troops, the Forge, Blackshard, the great guns, the steam engines and more.
+
+This repository holds **the source of the mod's DLL and the guide**. To play you need the finished mod, not these files: it is made for the Steam Workshop and is not public there yet. The link will stand here.
 
 ## Crashes and bugs
 
@@ -52,7 +54,7 @@ art tools. "Anders" is the mod's author; a date beside the name marks a decision
 ## Licence
 
 - The C# source here is under the [GNU General Public License v3.0](LICENSE), like TOR_Core, on which it is built. Some parts are adapted from TOR_Core, copyright The Old Realms team, GPL-3.0.
-- The mod's models, textures, sounds and game data are **not** in this repository and not under that licence.
+- The mod's models, textures, sounds and game data are **not** in this repository and not under that licence. Neither are the guide's pictures in `docs/img`: all rights to them stay with the author.
 - The game's own DLLs, Harmony and The Old Realms are not included. They belong to their makers.
 
 ## Credits

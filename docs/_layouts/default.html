@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }} | {{ site.title }}</title>
+<meta name="description" content="{{ site.description }}">
+<link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header>
+<a class="home" href="{{ '/' | relative_url }}">Dawi Zharr <span>player guide</span></a>
+<span class="version">for version {{ site.version }}</span>
+</header>
+<div class="page">
+<nav aria-label="Pages of the guide">
+<details open>
+<summary>Pages</summary>
+<ul>
+{% for n in site.nav %}<li><a href="{% if n.page == 'index' %}{{ '/' | relative_url }}{% else %}{{ n.page | append: '.html' | prepend: '/' | relative_url }}{% endif %}"{% capture here %}{{ n.page }}.md{% endcapture %}{% if page.path == here %} aria-current="page"{% endif %}>{{ n.name }}</a></li>
+{% endfor %}</ul>
+</details>
+</nav>
+<main id="text">
+{{ content }}
+</main>
+</div>
+<footer>A free, unofficial fan mod. Warhammer, the Dawi-Zharr and related names belong to Games Workshop. Not endorsed by Games Workshop or TaleWorlds.</footer>
+<script>
+// Small screens start with the page list closed, and wide tables scroll inside their own box.
+if (matchMedia("(max-width: 60rem)").matches) document.querySelector("nav details").open = false;
+document.querySelectorAll("main table").forEach(function (t) {
+  var box = document.createElement("div"); box.className = "table"; box.tabIndex = 0;
+  t.parentNode.insertBefore(box, t); box.appendChild(t);
+  // columns with sentences in them get room to be read
+  for (var c = 1; c < t.rows[0].cells.length; c++) {
+    var longest = 0;
+    for (var r = 1; r < t.rows.length; r++) longest = Math.max(longest, t.rows[r].cells[c].textContent.length);
+    if (longest > 30) t.rows[0].cells[c].style.minWidth = longest > 90 ? "18rem" : "11rem";
+  }
+});
+</script>
+</body>
+</html>
