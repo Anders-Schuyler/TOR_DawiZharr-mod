@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TOR_DawiZharr.dll: merges the module's custom XMLs into The Old Realms at load time.
+       Build: dotnet build src/TOR_DawiZharr -c Release
+       Output goes straight into modules/TOR_DawiZharr/bin/Win64_Shipping_Client (git-ignored; deploy.py copies it).
+       References come from the installed game and Workshop folders. The game is looked for in Steam's usual places;
+       if it is elsewhere, give its folder with -p:BannerlordDir=... or the BANNERLORD_DIR environment variable.
+       Build against the game version TOR targets (v1.3.15). -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>TOR_DawiZharr</AssemblyName>
+    <RootNamespace>TOR_DawiZharr</RootNamespace>
+    <!-- as the module's Version in SubModule.xml; no path of this PC and no commit in the DLL players get -->
+    <Version>0.6.0</Version>
+    <PathMap>$(MSBuildProjectDirectory)=/TOR_DawiZharr</PathMap>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- nor in its debug file: so the same source gives the same DLL, byte for byte, in any folder -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\modules\TOR_DawiZharr\bin\Win64_Shipping_Client\</OutputPath>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <BannerlordDir Condition="'$(BannerlordDir)' == '' and '$(BANNERLORD_DIR)' != ''">$(BANNERLORD_DIR)</BannerlordDir>
+    <BannerlordDir Condition="'$(BannerlordDir)' == '' and Exists('C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord\bin\Win64_Shipping_Client\TaleWorlds.Core.dll')">C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordDir>
+    <BannerlordDir Condition="'$(BannerlordDir)' == '' and Exists('C:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord\bin\Win64_Shipping_Client\TaleWorlds.Core.dll')">C:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordDir>
+    <BannerlordDir Condition="'$(BannerlordDir)' == '' and Exists('D:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord\bin\Win64_Shipping_Client\TaleWorlds.Core.dll')">D:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordDir>
+    <BannerlordDir Condition="'$(BannerlordDir)' == '' and Exists('E:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord\bin\Win64_Shipping_Client\TaleWorlds.Core.dll')">E:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordDir>
+    <BannerlordDir Condition="'$(BannerlordDir)' == '' and Exists('F:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord\bin\Win64_Shipping_Client\TaleWorlds.Core.dll')">F:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordDir>
+    <WorkshopDir Condition="'$(WorkshopDir)' == ''">$(BannerlordDir)\..\..\workshop\content\261550</WorkshopDir>
+    <TorCoreBin Condition="'$(TorCoreBin)' == ''">$(WorkshopDir)\3025574678\bin\Win64_Shipping_Client</TorCoreBin>
+    <HarmonyBin Condition="'$(HarmonyBin)' == ''">$(WorkshopDir)\2859188632\bin\Win64_Shipping_Client</HarmonyBin>
+    <GameBin>$(BannerlordDir)\bin\Win64_Shipping_Client</GameBin>
+    <SandBoxBin>$(BannerlordDir)\Modules\SandBox\bin\Win64_Shipping_Client</SandBoxBin>
+    <NativeBin>$(BannerlordDir)\Modules\Native\bin\Win64_Shipping_Client</NativeBin>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(GameBin)\TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.MountAndBlade.ViewModelCollection.dll" Private="false" /><!-- the face editor's beard list -->
+    <Reference Include="$(GameBin)\TaleWorlds.CampaignSystem.ViewModelCollection.dll" Private="false" /><!-- the Forge's reward line on the party screen -->
+    <Reference Include="$(GameBin)\TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Engine.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Engine.GauntletUI.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.GauntletUI.dll" Private="false" /><!-- brushes: TOR's culture picture layers -->
+    <Reference Include="$(GameBin)\TaleWorlds.TwoDimension.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.Localization.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.ModuleManager.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.MountAndBlade.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="$(GameBin)\TaleWorlds.SaveSystem.dll" Private="false" /><!-- the slave revolt quest's saved fields -->
+    <Reference Include="$(GameBin)\TaleWorlds.ScreenSystem.dll" Private="false" /><!-- the player's gun controls -->
+    <Reference Include="$(GameBin)\TaleWorlds.InputSystem.dll" Private="false" /><!-- IInputContext: the player climbing a gun ladder -->
+    <Reference Include="$(NativeBin)\TaleWorlds.MountAndBlade.View.dll" Private="false" /><!-- RangedSiegeWeaponViewController -->
+    <Reference Include="$(SandBoxBin)\SandBox.dll" Private="false" /><!-- TOR's agent stat model derives from SandBox's -->
+    <Reference Include="$(TorCoreBin)\TOR_Core.dll" Private="false" />
+    <Reference Include="$(HarmonyBin)\0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="FindTheGame" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameBin)\TaleWorlds.Core.dll')" Text="Bannerlord not found. Give its folder: dotnet build -c Release -p:BannerlordDir=&quot;...\Mount &amp; Blade II Bannerlord&quot;" />
+    <Error Condition="!Exists('$(TorCoreBin)\TOR_Core.dll')" Text="The Old Realms (TOR_Core) not found in $(TorCoreBin). Subscribe to it on the Steam Workshop, or give the folder of TOR_Core.dll with -p:TorCoreBin=..." />
+    <Error Condition="!Exists('$(HarmonyBin)\0Harmony.dll')" Text="Harmony not found in $(HarmonyBin). Subscribe to it on the Steam Workshop, or give the folder of 0Harmony.dll with -p:HarmonyBin=..." />
+  </Target>
+</Project>

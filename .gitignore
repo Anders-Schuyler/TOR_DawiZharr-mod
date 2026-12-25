@@ -1,0 +1,9 @@
+# build output
+bin/
+obj/
+modules/
+# editors
+.vs/
+.idea/
+*.user
+*.suo
