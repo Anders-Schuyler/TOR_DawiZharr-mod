@@ -13,9 +13,10 @@ namespace TOR_DawiZharr
     /// The hand bombs burn only in flight. Until 2026-12-25 the items had the Burning flag, as the Fireglaives did, and those two
     /// were what glared (Anders 2026-12-23, 2026-12-24: the Fireglaives in battle, a green ball at Zhatan's hip where the bombs
     /// hang). They were the only carried things with both a glowing mesh and that flag; TOR and the game give it to shots only.
-    /// So the items lost it. The bombs need it when they land: Mission.MissileHitCallback makes a burning missile vanish at its
-    /// hit (BecomeInvisible), which is what sets off the blast (Artillery.cs), and any other bounce off. The flag is given back
-    /// there, where the game asks the damage model for the missile's flags: TOR's model in a campaign, the game's own in a custom battle.
+    /// So the items lost it. In flight it is given back, so that they land as they always did: Mission.MissileHitCallback makes a
+    /// burning missile vanish at its hit (BecomeInvisible), which sets off the blast (Artillery.cs). Without it the blast would
+    /// come all the same, for a missile that breaks on its bounce vanishes too, but with a broken arrow's splinters. It is done
+    /// where the game asks the damage model for the missile's flags: TOR's model in a campaign, the game's own in a custom battle.
     /// </summary>
     internal static class BurningInFlight
     {

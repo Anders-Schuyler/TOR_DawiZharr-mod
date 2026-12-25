@@ -182,6 +182,8 @@ namespace TOR_DawiZharr
             if (Places(party) <= DawiZharrArtillery.PlacesFor(leader.StringId)) return;
             if (head.Gold < LordPriceGold + LordGoldReserve || AiBlackshardBehavior.Purse(party.Party) < PriceShards) return;
             if (party.MemberRoster.TotalManCount >= party.Party.PartySizeLimit || party.HasLimitedWage() && party.TotalWage + DwarfCosts.MachineWage > party.PaymentLimit) return;
+            // the head's own Dreadquake first: neither the clan's Blackshard nor his gold goes on another lord's machine before it (review 2026-12-25)
+            if (leader != head && DawiZharrArtilleryBehavior.SavedByClan(party.Party) > 0) return;
             if (MBRandom.RandomFloat >= LordChance) return;
             var forge = Campaign.Current.GetCampaignBehavior<TaskmasterBehavior>();
             var troop = forge?.MachineInStock(town);

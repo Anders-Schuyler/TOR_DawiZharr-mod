@@ -95,7 +95,7 @@ namespace TOR_DawiZharr
             ["tor_cd_weapon_axe_kdaai_001"] = 0f, ["tor_cd_weapon_axe_kdaai_002"] = 0f, ["tor_cd_weapon_axe_kdaai_003"] = 0f,
             ["tor_cd_weapon_axe_kdaai_off_001"] = 0f, ["tor_cd_weapon_axe_kdaai_off_002"] = 0f,
             ["tor_cd_weapon_axe_kdaai_off_003"] = 0f,
-            ["tor_cd_unique_daemonspite_crucible"] = 0f,
+            ["tor_cd_unique_daemonspite_crucible"] = 0f, ["tor_cd_unique_obsidian_axe"] = 0f, ["tor_cd_unique_black_hammer_of_hashut"] = 0f,
             [FlamethrowerMissionLogic.Thrower] = 0f,
             ["tor_cd_weapon_crew_tongs_001"] = 0f,
             ["tor_cd_naptha_bomb"] = 0f, ["tor_cd_blazing_bomb"] = 0f,
@@ -151,6 +151,20 @@ namespace TOR_DawiZharr
             }
         }
 
+        /// <summary>By id, or as a copy: TOR gives an enchanted or daemon-bound weapon its old id with a number behind it.</summary>
+        private static bool Burns(string id, out float heat)
+        {
+            if (MoltenWeapons.TryGetValue(id, out heat)) return true;
+            if (!id.StartsWith("tor_cd_", System.StringComparison.Ordinal)) return false;
+            foreach (var pair in MoltenWeapons)
+                if (id.StartsWith(pair.Key, System.StringComparison.Ordinal))
+                {
+                    heat = pair.Value;
+                    return true;
+                }
+            return false;
+        }
+
         /// <summary>A weapon is an entity of its own, held or holstered, its meshes built from its crafting pieces.</summary>
         private void GlowWeapons(Agent agent)
         {
@@ -160,7 +174,7 @@ namespace TOR_DawiZharr
             {
                 var weapon = agent.Equipment[slot];
                 var id = weapon.IsEmpty ? null : weapon.Item?.StringId;
-                if (id == null || !MoltenWeapons.TryGetValue(id, out var heat)) continue;
+                if (id == null || !Burns(id, out var heat)) continue;
                 if (heat <= 0f && agent.Character?.StringId == Manburner) heat = White;
                 var entity = agent.GetWeaponEntityFromEquipmentSlot(slot);
                 if (!entity.IsValid) continue;
