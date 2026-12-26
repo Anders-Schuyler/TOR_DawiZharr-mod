@@ -2,6 +2,16 @@
 
 Only versions made for players. The source of each released one is tagged with its number.
 
+## v0.6.0 test 1 (2026-12-26)
+
+A test version of v0.6.0 with these corrections. They are not proven in long play yet.
+
+- Fireglaives and hand bombs no longer glare white in battle.
+- The molten helmets glow less in battle and in conversations.
+- The huts of the kingdom's villages on the campaign map are ash black, as they were meant to be.
+- Drazhoath no longer gets a shaved head by chance.
+- Two steps at the start of the game run once, not at every return to the main menu.
+
 ## v0.6.0 (in testing, not released yet)
 
 The first public version. For Bannerlord v1.3.15 and The Old Realms v1.3.15. It needs a new campaign.

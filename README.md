@@ -6,7 +6,7 @@ kingdom: three clans with their own troops, sorcerers, war machines, religion an
 **New to the mod? Read the [player guide](https://anders-schuyler.github.io/TOR_DawiZharr-mod/):** troops, the Forge, Blackshard, the great guns, the steam engines and more.
 
 This repository holds **the source of the mod's DLL and the guide**. To play you need the finished mod, not these files. It comes as two items on the Steam Workshop:
-[The Old Realms: Dawi-Zharr](https://steamcommunity.com/sharedfiles/filedetails/?id=3856894242) and its [Assets](https://steamcommunity.com/sharedfiles/filedetails/?id=3856893313). Both are still being tested and closed to the public: the links open with the release.
+[The Old Realms: Dawi-Zharr](https://steamcommunity.com/sharedfiles/filedetails/?id=3856894242) and its [Assets](https://steamcommunity.com/sharedfiles/filedetails/?id=3856893313). The main mod's page does not open for everyone yet. Until it does, its newest test version is under [Releases](https://github.com/Anders-Schuyler/TOR_DawiZharr-mod/releases), with the steps to install it.
 
 ## Crashes and bugs
 

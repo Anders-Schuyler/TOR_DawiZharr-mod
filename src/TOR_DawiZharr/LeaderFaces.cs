@@ -20,15 +20,16 @@ namespace TOR_DawiZharr
     /// plays keeps his face.
     /// Zhatan also has a broad face of his own (Anders 2026-12-22, in game: "zhatan's head and helmet are too narrow"): his
     /// was drawn narrow, and the game scales a helmet with the face under it (helmet_scaling_factor in dz_skins.xml), so
-    /// his hat shrank by about a tenth as well. Drazhoath keeps the face he drew.
+    /// his hat shrank by about a tenth as well. Drazhoath keeps the face he drew,
+    /// but not the hair: under his helm only a hairstyle with covers shows, and some are shaved (Anders's picture, 2026-12-25).
     /// </summary>
     internal static class LeaderFaces
     {
-        // hero, his beard's tag, whether his hair is grey-white
-        private static readonly (string Hero, string BeardTag, bool GreyWhite)[] Faces =
+        // hero, his beard's tag, his hair's tag (null: what he drew), whether his hair is grey-white
+        private static readonly (string Hero, string BeardTag, string HairTag, bool GreyWhite)[] Faces =
         {
-            ("tor_cd_lord_drazhoath", "DawiZharrDrazhoathBeard", false),
-            ("tor_cd_lord_zhatan", "DawiZharrZhatanBeard", true),
+            ("tor_cd_lord_drazhoath", "DawiZharrDrazhoathBeard", "OldDwarfHair", false),
+            ("tor_cd_lord_zhatan", "DawiZharrZhatanBeard", null, true),
         };
         private static readonly Vec3 GreyWhite = new Vec3(0.84f, 0.84f, 0.81f);
 
@@ -53,7 +54,7 @@ namespace TOR_DawiZharr
                 {
                     var hero = Hero.FindFirst(h => h.StringId == own.Hero);
                     if (hero?.CharacterObject == null || hero == Hero.MainHero || hero.CharacterObject.Race != race) continue;
-                    Fix(hero, race, own.BeardTag, own.GreyWhite, own.Hero == "tor_cd_lord_zhatan" ? ZhatanShape : null);
+                    Fix(hero, race, own.BeardTag, own.HairTag, own.GreyWhite, own.Hero == "tor_cd_lord_zhatan" ? ZhatanShape : null);
                 }
                 catch (Exception e)
                 {
@@ -62,7 +63,7 @@ namespace TOR_DawiZharr
             }
         }
 
-        private static void Fix(Hero hero, int race, string beardTag, bool greyWhite, (int Key, float Place)[] shape)
+        private static void Fix(Hero hero, int race, string beardTag, string hairTag, bool greyWhite, (int Key, float Place)[] shape)
         {
             var face = hero.BodyProperties;
             var p = FaceGenerationParams.Create();
@@ -76,6 +77,12 @@ namespace TOR_DawiZharr
             // slot 0 shows no beard in game (BlazingBeards.Drawn)
             var beards = MBBodyProperties.GetFacialIndicesByTag(race, 0, face.Age, beardTag)?.Where(b => b != 0).ToArray();
             if (beards != null && beards.Length > 0 && !beards.Contains(p.CurrentBeard)) p.CurrentBeard = beards[0];
+            int styleWas = p.CurrentHair;
+            if (hairTag != null)
+            {
+                var styles = MBBodyProperties.GetHairIndicesByTag(race, 0, face.Age, hairTag);
+                if (styles != null && styles.Length > 0 && !styles.Contains(p.CurrentHair)) p.CurrentHair = styles[0];
+            }
             if (greyWhite)
             {
                 float? place = HairPlace(race, face.Age, GreyWhite);
@@ -87,7 +94,7 @@ namespace TOR_DawiZharr
                 shapeWas = ", face shape " + string.Join(" ", shape.Select(s => s.Key + ":" + p.KeyWeights[s.Key].ToString("0.00") + ">" + s.Place.ToString("0.00")));
                 foreach (var s in shape) p.KeyWeights[s.Key] = s.Place;
             }
-            if (p.CurrentBeard == beardWas && p.CurrentHairColorOffset == hairWas && shapeWas == "") return;
+            if (p.CurrentBeard == beardWas && p.CurrentHair == styleWas && p.CurrentHairColorOffset == hairWas && shapeWas == "") return;
 
             var made = face;
             MBBodyProperties.ProduceNumericKeyWithParams(p, false, false, ref made);
@@ -95,7 +102,7 @@ namespace TOR_DawiZharr
             if (made.StaticProperties.Equals(face.StaticProperties)) return;
             hero.StaticBodyProperties = made.StaticProperties;
             ModLog.Info("leader faces: " + hero.StringId + " beard " + beardWas + " to " + p.CurrentBeard
-                + ", hair colour " + hairWas.ToString("0.000") + " to " + p.CurrentHairColorOffset.ToString("0.000") + shapeWas);
+                + ", hair " + styleWas + " to " + p.CurrentHair + ", hair colour " + hairWas.ToString("0.000") + " to " + p.CurrentHairColorOffset.ToString("0.000") + shapeWas);
         }
 
         /// <summary>

@@ -24,9 +24,12 @@ namespace TOR_DawiZharr
         public const string MaterialName = "dz_banner_icons";
         private const float AlphaTest = 0.4980392f; // TOR's dwarf_banners_4 and the game's custom_banner_icons_01
 
+        private static bool _done; // the shared material keeps it for the session (log 2026-12-25: 0.498 before the second run)
+
         /// <summary>Gives our banner material TOR's alpha settings. Called once the engine is up (main menu).</summary>
         public static void FixMaterial()
         {
+            if (_done) return;
             try
             {
                 var material = Material.GetFromResource(MaterialName);
@@ -35,6 +38,7 @@ namespace TOR_DawiZharr
                     ModLog.Error("banner icons: material " + MaterialName + " not found: is TOR_DawiZharr_Assets enabled?");
                     return;
                 }
+                _done = true;
                 var before = material.GetAlphaTestValue();
                 material.SetAlphaTestValue(AlphaTest);
                 material.AddMaterialShaderFlag("alpha_test", true);

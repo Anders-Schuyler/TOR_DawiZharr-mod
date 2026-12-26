@@ -32,9 +32,11 @@ namespace TOR_DawiZharr
         // materials had dropped: an access violation in NativeObject.Finalize while a save loaded (2026-12-20, after
         // leaving character creation for the menu).
         private static Texture _mask;
+        private static bool _done; // the shared materials keep it for the session (log 2026-12-25: flags and slot still set)
 
         public static void Apply()
         {
+            if (_done) return;
             try
             {
                 var folder = ModuleHelper.GetModuleFullPath(SubModule.ModuleId) + TextureFolder;
@@ -49,6 +51,7 @@ namespace TOR_DawiZharr
                     ModLog.Error("untinted beard parts: could not load " + Mask);
                     return;
                 }
+                _done = true;
                 foreach (var name in Materials)
                 {
                     var material = Material.GetFromResource(name);

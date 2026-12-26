@@ -25,8 +25,9 @@ namespace TOR_DawiZharr
         // material, Vector Argument (flicker randomness, flicker speed, flicker power, glow strength)
         private static readonly Dictionary<string, (float X, float Y, float Z, float W)> Glow = new()
         {
-            // published with 2 since 2026-12-25: the earlier 6 burned out white (Anders 2026-12-24)
-            ["dz_infernal_helm_molten_001"] = (0f, 0f, 0f, 2f),
+            // the earlier 6 burned out white (Anders 2026-12-24); published with 2, still nearly white by day on Drazhoath's guard
+            // (his picture of 2026-12-25), so 1 in a mission: the paint's own colours, nothing over full brightness
+            ["dz_infernal_helm_molten_001"] = (0f, 0f, 0f, 1f),
             // the Blazing Beards' glowing beards (2026-12-09, build_blazing_beards.py): a flicker like embers
             // (the shader multiplies w by |sin| * 0.6 * power, so about 0.6 w on average)
             ["dz_blazing_dwarf_beard_001"] = (1f, 0.8f, 1.6f, 4f),
@@ -37,8 +38,6 @@ namespace TOR_DawiZharr
             ["dz_molten_axe_head_002"] = (0.3f, 0.5f, 0.6f, 4f),
             // the ember and white-hot blades of build_molten_tiers.py (waiting for the publish; strength by tier: Fill)
             [TierBlades] = (0.3f, 0.5f, 0.6f, 3f),
-            // the reworked Fireglaives' firing chamber (2026-12-22, build_fireglaive_mk3.py, waiting for the publish): the coals
-            ["dz_fireglaive_mk3"] = (0.3f, 0.5f, 0.6f, 4f),
             // the clan leaders' glowing weapon heads (2026-12-21, build_dz_wargear.py): the Obsidian Axe, the Black Hammer
             ["dz_obsidian_axe_head_001"] = (0.3f, 0.5f, 0.6f, 4f),
             ["dz_hashut_hammer_head_001"] = (0.3f, 0.5f, 0.6f, 4f),
@@ -52,8 +51,7 @@ namespace TOR_DawiZharr
             ["dz_astragoth_walker"] = (0f, 0f, 0f, 2f),
             // the artillery crew's coal tongs (2026-12-22, waiting for the publish): the coal
             ["dz_crew_tools"] = (0.3f, 0.5f, 0.6f, 4f),
-            // the Naphtha and Blazing Bombs' core and fuse (waiting for the publish)
-            ["dz_bombs"] = (0.3f, 0.5f, 0.6f, 4f),
+            // not the Fireglaives (dz_fireglaive_mk3) and the hand bombs (dz_bombs): no glow on ranged weapons (NoGlowOnRanged.cs)
         };
 
         // Materials that must not take the hair colour. The face generator sets a beard's mesh colour to the hair
@@ -81,13 +79,11 @@ namespace TOR_DawiZharr
         // The burning weapons (dz_meleeweapons.xml, dz_crafting_pieces.xml) and how hot each glows. Anders 2026-12-22: "infernal
         // guard and higher troop weapons should have molten/burning blades with more intensity as they increase in tier": ember for
         // the Infernal Guard (level 36), molten for the Ironsworn (41), white-hot for the best (46). 0 = the material's own strength
-        // (Glow). The Fireglaives' blades stay steel (Anders the same day); only their firing chamber glows.
+        // (Glow). The Fireglaives stay steel (Anders the same day) and do not glow at all (NoGlowOnRanged.cs).
         private const float Ember = 1.5f, Molten = 4f, White = 8f;
         private static readonly Dictionary<string, float> MoltenWeapons = new()
         {
             ["tor_cd_weapon_axe_guard_001"] = Ember, ["tor_cd_2h_weapon_bardiche_guard_001"] = Ember,
-            ["tor_cd_weapon_gun_fireglaive_mk2_a"] = 0f, ["tor_cd_weapon_gun_fireglaive_mk2_b"] = 0f,
-            ["tor_cd_weapon_gun_fireglaive_mk2_c"] = 0f,
             ["tor_cd_weapon_axe_ironsworn_001"] = Molten, ["tor_cd_weapon_axe_ironsworn_002"] = White,
             ["tor_cd_weapon_axe_blazing_001"] = Molten, ["tor_cd_weapon_axe_blazing_002"] = White,
             ["tor_cd_2h_weapon_bardiche_immortal_001"] = Ember, ["tor_cd_2h_weapon_bardiche_immortal_002"] = Molten,
@@ -98,7 +94,6 @@ namespace TOR_DawiZharr
             ["tor_cd_unique_daemonspite_crucible"] = 0f, ["tor_cd_unique_obsidian_axe"] = 0f, ["tor_cd_unique_black_hammer_of_hashut"] = 0f,
             [FlamethrowerMissionLogic.Thrower] = 0f,
             ["tor_cd_weapon_crew_tongs_001"] = 0f,
-            ["tor_cd_naptha_bomb"] = 0f, ["tor_cd_blazing_bomb"] = 0f,
         };
         // the same axes burn hotter in a Manburner's hands
         private const string Manburner = "tor_cd_kdaai_manburner";
@@ -135,7 +130,7 @@ namespace TOR_DawiZharr
                         mesh.Color2 = 0xFFFFFFFF;
                     }
                     if (!Glow.TryGetValue(name, out var g)) continue;
-                    if (mesh.GetVectorArgument().w >= g.W)
+                    if (System.Math.Abs(mesh.GetVectorArgument().w - g.W) < 0.01f) // brighter than ours is brought down as well
                     {
                         _kept++;
                         continue;

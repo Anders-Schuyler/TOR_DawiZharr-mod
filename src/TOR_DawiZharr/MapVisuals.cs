@@ -144,9 +144,11 @@ namespace TOR_DawiZharr
         {
             var village = scene.GetCampaignEntityWithName(settlementId);
             if (village == null) { ModLog.Info("map visuals: no entity " + settlementId); return false; }
-            var visuals = village.GetChildren().FirstOrDefault(c => c.Name == "visuals_root");
-            if (visuals == null) { ModLog.Info("map visuals: " + settlementId + " has no visuals_root"); return false; }
-            Tint(visuals);
+            // TOR's orc villages have their huts right under the settlement, no visuals_root as the towns do (its map scene,
+            // log 2026-12-25: 0/8 tinted)
+            var huts = village.GetChildren().Where(c => c.Name.StartsWith("tor_cm_orc_hut", System.StringComparison.Ordinal)).ToList();
+            if (huts.Count == 0) { ModLog.Info("map visuals: " + settlementId + " has no orc huts"); return false; }
+            foreach (var hut in huts) Tint(hut);
             return true;
         }
 
