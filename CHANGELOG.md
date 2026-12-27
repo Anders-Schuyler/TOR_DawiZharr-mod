@@ -2,6 +2,22 @@
 
 Only versions made for players. The source of each released one is tagged with its number.
 
+## v0.6.1 (2026-12-26)
+
+With Dawi Zharr Assets v0.3.1: update both together. Start a new campaign; a save from v0.6.0 may not load.
+
+- Hobgoblins show in the recruitment panel again, and their recruits fight with a sword instead of standing there with their weapons sheathed.
+- Infernal Guard, Fireglaives, Warriors, Clansmen, lords and Drazhoath have a dwarf's round belly in their armour, shaped like the Ironbreakers', and their beards lie on it instead of sinking in, also when they bow or turn their heads.
+- The braided beards are much longer: the middle braids reach the knee.
+- K'daai Fireborn run faster: quicker than infantry, slower than cavalry.
+- The war machines' metal no longer looks blotchy in fog and under overcast skies.
+- Pressing Use while looking at your own gun from the ground puts you up beside the gunner's place.
+- Pistols made from Empire models hang at a dwarf's hip, no longer inside the chest.
+- Hair shows at the temples under hats and open helmets.
+- Hobgoblin Recruits have no shield, and Dawi Zharr Clansmen carry the short Dawi Zharr Hand Axe.
+- The molten helmets glow in battle again.
+- An Iron Daemon in a hero's own mount slot no longer shows the saddle warning.
+
 ## v0.6.0 test 1 (2026-12-26)
 
 A test version of v0.6.0 with these corrections. They are not proven in long play yet.
@@ -12,7 +28,7 @@ A test version of v0.6.0 with these corrections. They are not proven in long pla
 - Drazhoath no longer gets a shaved head by chance.
 - Two steps at the start of the game run once, not at every return to the main menu.
 
-## v0.6.0 (in testing, not released yet)
+## v0.6.0 (2026-12-25)
 
 The first public version. For Bannerlord v1.3.15 and The Old Realms v1.3.15. It needs a new campaign.
 

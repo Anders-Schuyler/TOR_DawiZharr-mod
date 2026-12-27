@@ -25,9 +25,9 @@ namespace TOR_DawiZharr
         // material, Vector Argument (flicker randomness, flicker speed, flicker power, glow strength)
         private static readonly Dictionary<string, (float X, float Y, float Z, float W)> Glow = new()
         {
-            // the earlier 6 burned out white (Anders 2026-12-24); published with 2, still nearly white by day on Drazhoath's guard
-            // (his picture of 2026-12-25), so 1 in a mission: the paint's own colours, nothing over full brightness
-            ["dz_infernal_helm_molten_001"] = (0f, 0f, 0f, 1f),
+            // 6 burned out white (Anders 2026-12-24), 1 did not glow at all in a battle at dusk (2026-12-26); 2 is what he saw on
+            // Drazhoath's guard the same day: it glows and its pattern can be read
+            ["dz_infernal_helm_molten_001"] = (0f, 0f, 0f, 2f),
             // the Blazing Beards' glowing beards (2026-12-09, build_blazing_beards.py): a flicker like embers
             // (the shader multiplies w by |sin| * 0.6 * power, so about 0.6 w on average)
             ["dz_blazing_dwarf_beard_001"] = (1f, 0.8f, 1.6f, 4f),
@@ -51,7 +51,7 @@ namespace TOR_DawiZharr
             ["dz_astragoth_walker"] = (0f, 0f, 0f, 2f),
             // the artillery crew's coal tongs (2026-12-22, waiting for the publish): the coal
             ["dz_crew_tools"] = (0.3f, 0.5f, 0.6f, 4f),
-            // not the Fireglaives (dz_fireglaive_mk3) and the hand bombs (dz_bombs): no glow on ranged weapons (NoGlowOnRanged.cs)
+            // not the Fireglaives (dz_fireglaive_mk3) and the hand bombs (dz_bombs): ranged and thrown weapons get no material with self_illumination (balls of light)
         };
 
         // Materials that must not take the hair colour. The face generator sets a beard's mesh colour to the hair
@@ -79,7 +79,7 @@ namespace TOR_DawiZharr
         // The burning weapons (dz_meleeweapons.xml, dz_crafting_pieces.xml) and how hot each glows. Anders 2026-12-22: "infernal
         // guard and higher troop weapons should have molten/burning blades with more intensity as they increase in tier": ember for
         // the Infernal Guard (level 36), molten for the Ironsworn (41), white-hot for the best (46). 0 = the material's own strength
-        // (Glow). The Fireglaives stay steel (Anders the same day) and do not glow at all (NoGlowOnRanged.cs).
+        // (Glow). The Fireglaives stay steel (Anders the same day) and do not glow at all (self_illumination off in the Modding Kit, 2026-12-26).
         private const float Ember = 1.5f, Molten = 4f, White = 8f;
         private static readonly Dictionary<string, float> MoltenWeapons = new()
         {

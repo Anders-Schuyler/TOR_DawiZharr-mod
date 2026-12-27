@@ -11,7 +11,7 @@ namespace TOR_DawiZharr
 {
     /// <summary>
     /// The hand bombs burn only in flight. Until 2026-12-25 the items had the Burning flag, as the Fireglaives did, and it was
-    /// taken for the cause of their glare. It was not: the Fireglaives glared on without it (NoGlowOnRanged.cs has the cure). TOR
+    /// taken for the cause of their glare. It was not: the Fireglaives glared on without it (the cure: no self_illumination on their material). TOR
     /// and the game give the flag to shots only, so the items stay without it. In flight it is given back, so that they land as they always did: Mission.MissileHitCallback makes a
     /// burning missile vanish at its hit (BecomeInvisible), which sets off the blast (Artillery.cs). Without it the blast would
     /// come all the same, for a missile that breaks on its bounce vanishes too, but with a broken arrow's splinters. It is done

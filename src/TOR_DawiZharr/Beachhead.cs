@@ -69,6 +69,7 @@ namespace TOR_DawiZharr
         }
 
         /// <summary>More of the new militia are veterans (the culture's elite militia: Warriors and Blunderbussers).</summary>
+        [PatchAtGameStart] // the model's static constructor reads game texts (str_culture): not while modules load (CLAUDE.md; review 2026-12-26)
         [HarmonyPatch(typeof(DefaultSettlementMilitiaModel), nameof(DefaultSettlementMilitiaModel.CalculateVeteranMilitiaSpawnChance))]
         internal static class FortressVeteranMilitia
         {

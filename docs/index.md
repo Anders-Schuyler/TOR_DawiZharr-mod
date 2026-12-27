@@ -1,6 +1,6 @@
 # Playing the Dawi Zharr
 
-A guide for new players of **The Old Realms: Dawi-Zharr**, the mod that brings the chaos dwarfs to The Old Realms. It is written for version 0.6.0 and assumes that you know Bannerlord, not this mod.
+A guide for new players of **The Old Realms: Dawi-Zharr**, the mod that brings the chaos dwarfs to The Old Realms. It is written for version 0.6.1 and assumes that you know Bannerlord, not this mod.
 
 ![The Iron Daemon, front and back](img/iron_daemon.jpg)
 

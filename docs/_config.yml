@@ -1,7 +1,7 @@
 # The player guide as a website (GitHub Pages: Settings, Pages, Deploy from a branch, main, /docs).
 title: Dawi Zharr player guide
 description: How to play the chaos dwarfs in The Old Realms, a mod for Mount & Blade II Bannerlord
-version: 0.6.0
+version: 0.6.1
 markdown: kramdown
 kramdown:
   input: GFM

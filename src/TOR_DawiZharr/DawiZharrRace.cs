@@ -24,7 +24,7 @@ namespace TOR_DawiZharr
     /// - The JIT may copy such a small method into its callers, where the postfix never runs. So every TOR method
     ///   known to call IsDwarf (TOR 9df5442: DwarfCallers) is also rewritten to call ours instead (a transpiler on the
     ///   caller, which inlining cannot undo).
-    /// - TOR lowers the portrait camera for the race named "dwarf"; ours gets the same (Portrait).
+    /// - TOR lowers the portrait camera for the races named "dwarf" and "goblin"; ours get the same (Portrait).
     /// Not covered: TOR's greenskin career button compares races itself (a greenskin ability's targets) and treats
     /// our dwarfs as it does other non-dwarf races.
     /// </summary>
@@ -225,7 +225,12 @@ namespace TOR_DawiZharr
             }
         }
 
-        /// <summary>TOR lowers the troop portrait camera for dwarfs (TableauRenderPatches); ours are dwarfs too.</summary>
+        /// <summary>
+        /// TOR lowers the troop portrait camera for the races named "dwarf" and "goblin" (TableauRenderPatches). Ours have names of
+        /// their own: without this the recruitment panel showed only the hobgoblins' spears, the body below the picture (Anders's
+        /// play test 2026-12-26). The game takes these pictures at scale 1 whatever the race's size (CharacterSpawner), so a hobgoblin
+        /// is as tall as a goblin there and gets the goblin's figure. The ogre stands on the orc skeleton, which TOR leaves alone.
+        /// </summary>
         [HarmonyPatch]
         internal static class Portrait
         {
@@ -235,14 +240,34 @@ namespace TOR_DawiZharr
                 return type == null ? null : AccessTools.Method(type, "CreateCharacterBaseEntity");
             }
 
-            private static bool Prepare() => TargetMethod() != null;
+            private static bool _missing, _failed;
+
+            private static bool Prepare()
+            {
+                if (TargetMethod() != null) return true;
+                // Harmony skips the class without a word: say so, or the portraits show spears again and no log tells why
+                if (!_missing) ModLog.Error("portraits: the game's CharacterThumbnailCache.CreateCharacterBaseEntity is gone, hobgoblins and dwarfs stand below their pictures");
+                _missing = true;
+                return false;
+            }
 
             private static void Postfix(CharacterCode characterCode, ref Camera camera)
             {
-                if (camera == null || characterCode == null || Index <= 0 || characterCode.Race != Index) return;
-                var frame = camera.Frame;
-                frame.origin.z -= 0.22f;
-                camera.Frame = frame;
+                try
+                {
+                    if (camera == null || characterCode == null) return;
+                    string race = FaceGen.GetRaceNames()?.ElementAtOrDefault(characterCode.Race);
+                    float lower = race == Id ? 0.22f : race == "hobgoblin" ? 0.5f : 0f;
+                    if (lower == 0f) return;
+                    var frame = camera.Frame;
+                    frame.origin.z -= lower;
+                    camera.Frame = frame;
+                }
+                catch (Exception e)
+                {
+                    if (!_failed) ModLog.Error("portraits: " + e.Message);
+                    _failed = true;
+                }
             }
         }
     }

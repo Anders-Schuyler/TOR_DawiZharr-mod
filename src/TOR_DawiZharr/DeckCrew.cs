@@ -553,10 +553,24 @@ namespace TOR_DawiZharr
             bool jump = input.IsGameKeyPressed(CombatHotKeyCategory.Jump);
             if (!jump && !input.IsGameKeyPressed(CombatHotKeyCategory.Action)) return;
             // Use on something in his sights (a crew point on the ground, a dropped weapon, a door) is that thing's;
-            // only Use on nothing, or Jump, climbs.
-            if (!jump && Mission.GetMissionBehavior<TaleWorlds.MountAndBlade.View.MissionViews.MissionMainAgentController>()
-                    ?.InteractionComponent?.CurrentFocusedObject != null)
-                return;
+            // Use on nothing, or Jump, climbs. So does Use with one of his own guns in his sights, or one of its deck points:
+            // the game names the gun there but can use nothing on it from the ground, and Use did nothing at all
+            // (Anders 2026-12-26, play test: "character couldn't get into firing position to operate the dreadquake").
+            // He is then put beside the gunner's place, the reason he came.
+            var focus = jump ? null : Mission.GetMissionBehavior<TaleWorlds.MountAndBlade.View.MissionViews.MissionMainAgentController>()
+                ?.InteractionComponent?.CurrentFocusedObject;
+            Gun looked = null;
+            StandingPoint wanted = null;
+            if (focus != null)
+            {
+                foreach (var g in _guns)
+                {
+                    if (ReferenceEquals(focus, g.Machine)) looked = g;
+                    else if (focus is StandingPoint fp && g.DeckPoints.Contains(fp)) { looked = g; wanted = fp; }
+                    if (looked != null) break;
+                }
+                if (looked == null) return;
+            }
             // Anywhere at the gun, as his crew climb (2026-12-12 test: nothing at 1.3 m from a ladder foot only): within
             // PlayerClimbReach of a deck point, at a ladder foot, or against the carriage. Up beside the deck point
             // nearest him, a little toward him, so he faces it.
@@ -565,13 +579,20 @@ namespace TOR_DawiZharr
             foreach (var gun in _guns)
             {
                 if (a.Team == null || !(gun.Machine is RangedSiegeWeapon rsw) || rsw.Side != a.Team.Side) continue;
+                if (looked != null && gun != looked) continue;
                 var sp = gun.DeckPoints.Where(p => p != null && !p.IsDisabled)
                     .OrderBy(p => p.GameEntity.GlobalPosition.AsVec2.DistanceSquared(a.Position.AsVec2)).FirstOrDefault();
                 if (sp == null) continue;
+                if (looked != null)
+                {
+                    var pilot = rsw.PilotStandingPoint;
+                    if (wanted != null && !wanted.IsDisabled) sp = wanted;
+                    else if (pilot != null && !pilot.IsDisabled && gun.DeckPoints.Contains(pilot)) sp = pilot;
+                }
                 var top = sp.GameEntity.GlobalPosition;
                 float dist = top.AsVec2.Distance(a.Position.AsVec2);
                 if (dist > BlockedReach || a.Position.z >= top.z - Below) continue;
-                bool near = (!jump && dist <= PlayerClimbReach) || AtLadderFoot(gun, a) || AgainstCarriage(gun, a, top);
+                bool near = looked != null || (!jump && dist <= PlayerClimbReach) || AtLadderFoot(gun, a) || AgainstCarriage(gun, a, top);
                 if (!near)
                 {
                     if (_playerMisses++ < 4)
