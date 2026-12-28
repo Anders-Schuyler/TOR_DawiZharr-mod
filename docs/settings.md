@@ -7,12 +7,12 @@ The mod's balance numbers can be changed without a new version: prices, weekly s
 1. Make a text file named `TOR_DawiZharr_settings.xml` in `Documents/Mount and Blade II Bannerlord/Configs` (the folder that holds the game's own settings).
 2. Put in it only the numbers you want to change, like this:
 
-```xml
-<DawiZharrSettings>
-  <Setting name="BlackOrcBlackshard" value="15" />
-  <Setting name="MachineDenars" value="100000" />
-</DawiZharrSettings>
-```
+   ```xml
+   <DawiZharrSettings>
+     <Setting name="BlackOrcBlackshard" value="15" />
+     <Setting name="MachineDenars" value="100000" />
+   </DawiZharrSettings>
+   ```
 
 3. Start the game anew. The numbers are read once, as the game starts.
 
