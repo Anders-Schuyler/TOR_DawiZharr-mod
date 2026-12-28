@@ -2,6 +2,8 @@
 title: Dawi Zharr player guide
 description: How to play the chaos dwarfs in The Old Realms, a mod for Mount & Blade II Bannerlord
 version: 0.6.1
+# true while the pages describe changes that are not released yet: shows a notice on every page. At a release: raise the version, set this to false.
+upcoming: true
 markdown: kramdown
 kramdown:
   input: GFM
@@ -26,4 +28,5 @@ nav:
   - { page: hashut, name: Hashut's gifts }
   - { page: standards, name: Standards }
   - { page: lands, name: Leaders and lands }
+  - { page: settings, name: Settings }
   - { page: help, name: Help }

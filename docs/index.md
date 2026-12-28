@@ -1,6 +1,6 @@
 # Playing the Dawi Zharr
 
-A guide for new players of **The Old Realms: Dawi-Zharr**, the mod that brings the chaos dwarfs to The Old Realms. It is written for version 0.6.1 and assumes that you know Bannerlord, not this mod.
+A guide for new players of **The Old Realms: Dawi-Zharr**, the mod that brings the chaos dwarfs to The Old Realms. It describes the version after 0.6.1, which is not released yet, and assumes that you know Bannerlord, not this mod.
 
 ![The Iron Daemon, front and back](img/iron_daemon.jpg)
 
@@ -90,4 +90,5 @@ The last choice sets your [career](careers.md). For a first campaign the **Slave
 | about spells, K'daai and bound daemons | [Hashut's gifts](hashut.md) |
 | what each standard does | [Standards](standards.md) |
 | who rules, and where | [Leaders and lands](lands.md) |
+| how to change prices, stocks and chances for yourself | [Settings](settings.md) |
 | what to do when something breaks | [Help](help.md) |

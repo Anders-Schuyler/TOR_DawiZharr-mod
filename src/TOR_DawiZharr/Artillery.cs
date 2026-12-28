@@ -185,6 +185,7 @@ namespace TOR_DawiZharr
             public float Falloff = 1f; // power of the fall from the centre to the edge; TOR's is 1, an even one
             public float FireRing;   // > 0: four more fire bursts, this many paces out, for a wide fire blast
             public bool Glows;       // a fire light rides with it in flight
+            public string Flight;    // a prefab put on it as it is fired: an item's own prefab is in the loader's hands too
             // hand weapons spare the thrower's side (systems review 2026-12-10); the guns' blasts spare no one, as TOR's
             public bool SparesFriends;
             // bursts at the very point of its first contact, whatever that is (the Darkflare shell, Anders 2026-12-24)
@@ -234,6 +235,7 @@ namespace TOR_DawiZharr
             {
                 Id = MagmaShotId, Name = "Magma Shot", Radius = 7f, Damage = 150, Falloff = 1.5f, Sound = "mortar_explosion_1",
                 Effects = new[] { "cannonball_explosion_7", "psys_fireball_explosion_1" }, FireRing = 3.5f, Glows = true,
+                Flight = "dz_magma_shot", // Anders 2026-12-28: "magma cannon reload ammo is too extreme fire vfx"
                 Burn = "dz_deathshrieker_burn", BurnSeconds = 5f, FlightSound = "fireball",
             },
             new Shell
@@ -298,6 +300,7 @@ namespace TOR_DawiZharr
                     if (missile?.Entity == null || !_seen.Add(missile)) continue;
                     var shell = Find(missile.Weapon.Item?.StringId);
                     if (shell != null && shell.Glows) Glow(missile);
+                    if (shell?.Flight != null) Dress(missile, shell);
                     if (shell?.FlightSound == null) continue;
                     var index = TaleWorlds.Engine.SoundEvent.GetEventIdFromString(shell.FlightSound);
                     if (index < 0)
@@ -330,6 +333,21 @@ namespace TOR_DawiZharr
             {
                 if (_logged.Add("flight error")) ModLog.Error("artillery flight sound: " + e.Message);
             }
+        }
+
+        // the shot as it looks in flight, over its plain model; it goes with the missile's entity
+        private void Dress(Mission.Missile missile, Shell shell)
+        {
+            var look = TaleWorlds.Engine.GameEntity.Instantiate(Mission.Scene, shell.Flight, false);
+            if (look == null)
+            {
+                if (_logged.Add("no " + shell.Flight)) ModLog.Error("artillery: prefab " + shell.Flight + " not found");
+                return;
+            }
+            missile.Entity.AddChild(look, false);
+            var frame = TaleWorlds.Library.MatrixFrame.Identity;
+            look.SetFrame(ref frame);
+            if (_logged.Add("dressed " + shell.Id)) ModLog.Info("artillery: " + shell.Name + " burns in flight only");
         }
 
         // the fire's light on the ground under a shot, as TOR gives its drakefire pistol's (FirearmsMissionLogic); the missile's

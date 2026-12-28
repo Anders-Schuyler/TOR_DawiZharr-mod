@@ -130,7 +130,7 @@ namespace TOR_DawiZharr
         /// Compares the TOR_Core installed with the one this build was made for: the DependentVersion in our SubModule.xml, so
         /// there is one place to raise. The change set, a fourth number the game fills in itself, does not count (ApplicationVersion's ==).
         /// TOR's DLL says 1.0.0.0 in every version, so its SubModule.xml is all there is to compare; a TOR changed under the same
-        /// number is left to the patches' own checks (e.g. CultureGaps.ArmourNoBurden).
+        /// number is left to the patches' own checks (e.g. BlackshardIron.NoBurden).
         /// </summary>
         private static void CheckTorVersion()
         {
@@ -165,6 +165,7 @@ namespace TOR_DawiZharr
         protected override void OnSubModuleLoad()
         {
             base.OnSubModuleLoad();
+            DzSettings.Touch(); // reads the settings file now, so that its log line stands at the top
             LogVersions();
             CheckTorVersion();
             // One patch class at a time: Harmony's PatchAll stops at the first failure, and a single bad patch
@@ -194,6 +195,7 @@ namespace TOR_DawiZharr
             }
             ModLog.Info("Harmony: " + patched + " patch classes applied, " + Deferred.Count + " wait for the game start");
             Try(() => TorDataMerge.LoadItemProperties());
+            Try(() => BlackshardIron.Load());
             Try(() => Spells.LoreOfHashut.Load());
             Try(() => Holdings.HearthScaling.Register());
             Try(() => Daemonbinding.LoadTraits()); // after TOR loaded its item traits
@@ -208,8 +210,8 @@ namespace TOR_DawiZharr
             if (game.GameType is Campaign && starterObject is CampaignGameStarter starter)
             {
                 Try(() => starter.AddBehavior(new TaskmasterBehavior()));
-                Try(() => starter.AddBehavior(new TowerTributeBehavior())); // Blackshard for influence or the ruler's favour, weekly
-                Try(() => starter.AddBehavior(new SlaveMinesBehavior())); // slave levies sent to the mines pay Blackshard weekly
+                // 2026-12-27 (Anders, design review 3.1 and 3.2): the weekly Tower tribute is gone (the Iron Tithe Edict does the same), and so is the mine gang:
+                // slaves handed back at the Forge are the town's labour, and it is they who meet the Mine Quota Edict (TaskmasterBehavior.TradeDone).
                 Try(() => starter.AddBehavior(new AiBlackshardBehavior())); // AI and companion parties pay Blackshard to promote
                 Try(() => starter.AddBehavior(new RebelArmiesBehavior())); // slave armies for risings against Dawi-Zharr clans
                 Try(() => starter.AddBehavior(new SkillFloorsBehavior())); // lords and wanderers: some Athletics, Gunpowder, One-Handed

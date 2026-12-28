@@ -129,6 +129,50 @@ namespace TOR_DawiZharr
             dataStore.SyncData("_dzStandingEdicts", ref _edictsMet);
             dataStore.SyncData("_dzRevoltEscapes", ref _escapes);
             dataStore.SyncData("_dzRevoltRetryAt", ref _retryAt);
+            dataStore.SyncData("_dzRedEyeBroken", ref _redEyeBroken);
+        }
+
+        // ---------- the end of the war with the Red Eye tribe
+
+        /// <summary>
+        /// The Red Eye tribe (design review 4.7, "An end for the war with the Red Eye tribe, which can never end now"; Anders 2026-12-27: "yes").
+        /// We take its fiefs at the start, so the tribe lives landless at a shrine, at war with the Dawi Zharr for good: it has nothing to lose and
+        /// TOR's greenskins claim the towns. The third hunt is against what is left of it (the Red Fist's camp, where its stragglers gather), so
+        /// handing that hunt in ends the war: peace is made at once, and from then on neither realm's lords will vote to declare war on the other
+        /// (RedEyePeace below). The tribe lives on at its shrine; no lord dies for it. A campaign in which the player never does the hunts keeps the war.
+        /// </summary>
+        private const string RedEyeKingdom = "red_eye";
+        private bool _redEyeBroken;
+
+        internal static bool RedEyeBroken() => Campaign.Current?.GetCampaignBehavior<SlaveRevoltBehavior>()?._redEyeBroken == true;
+
+        internal static bool IsRedEyeAndRealm(IFaction one, IFaction other) =>
+            one != null && other != null
+            && ((one.StringId == RedEyeKingdom && IsOurs(other)) || (IsOurs(one) && other.StringId == RedEyeKingdom));
+
+        // the realm, or a kingdom of Dawi Zharr the player founded with a Forge town in it (review 2026-12-27: the Taskmaster serves him too)
+        private static bool IsOurs(IFaction faction) => faction.StringId == Beachhead.KingdomId || (faction.IsKingdomFaction && faction.Culture?.StringId == CultureGaps.CultureId);
+
+        private void BreakRedEye()
+        {
+            try
+            {
+                _redEyeBroken = true;
+                var tribe = Kingdom.All.FirstOrDefault(k => k.StringId == RedEyeKingdom && !k.IsEliminated);
+                var foes = tribe == null ? new List<Kingdom>() : Kingdom.All.Where(k => !k.IsEliminated && k != tribe && IsOurs(k) && FactionManager.IsAtWarAgainstFaction(tribe, k)).ToList();
+                if (foes.Count == 0) ModLog.Info("slave revolt: the Red Eye tribe is broken; no war with the Dawi Zharr to end");
+                foreach (var realm in foes)
+                {
+                    MakePeaceAction.Apply(tribe, realm);
+                    ModLog.Info("slave revolt: the Red Eye tribe is broken; peace between " + tribe.StringId + " and " + realm.StringId + ", and no new war between them");
+                    MBInformationManager.AddQuickInformation(new TextObject("{=dz_revolt_red_eye_peace}With the Red Fist broken, what is left of the {TRIBE} gives up the pens. Its war with {REALM} is over.")
+                        .SetTextVariable("TRIBE", tribe.Name).SetTextVariable("REALM", realm.Name));
+                }
+            }
+            catch (Exception e)
+            {
+                ModLog.Error("slave revolt: the Red Eye peace: " + e.Message);
+            }
         }
 
         // ---------- Standing
@@ -174,13 +218,13 @@ namespace TOR_DawiZharr
         {
             1 => new TextObject("{=dz_revolt_unlock_1d}The Forge will sell you Black Orcs, the Magma Cannon and its better arms."),
             2 => new TextObject("{=dz_revolt_unlock_2}The foundry will sell you the Deathshrieker, and the Forge the arms and armour of the Infernal Guard."),
-            3 => new TextObject("{=dz_revolt_unlock_3}The foundry will sell you the Dreadquake Mortar, the Forge its finest work, and the Tower of Zharr knows your name."),
+            3 => new TextObject("{=dz_revolt_unlock_3b}The foundry will sell you the Dreadquake Mortar, the Forge its finest work, and the Tower of Zharr knows your name. The Red Eye will not trouble these pens again."),
             4 => IronDaemonMissionLogic.Published
-                ? new TextObject("{=dz_revolt_unlock_4}The Forge will sell you the daemon engine in its yard, if you have a place for it among your guns, and the arms and armour made for the clan leaders themselves.")
-                : new TextObject("{=dz_revolt_unlock_4b}The Forge will sell you the arms and armour made for the clan leaders themselves."),
+                ? new TextObject("{=dz_revolt_unlock_4c}The Forge will sell you the daemon engine in its yard, if you have a place for it among your guns.")
+                : new TextObject("{=dz_revolt_unlock_4d}The Tower counts you among its despots."),
             _ => IronDaemonMissionLogic.Published
-                ? new TextObject("{=dz_revolt_unlock_5}Your daemon engines may be made Hellbound, once their crews have the experience. No one who serves the Tower stands higher.")
-                : new TextObject("{=dz_standing_top}No one who serves the Tower stands higher."),
+                ? new TextObject("{=dz_revolt_unlock_5b}The Forge will sell you the arms and armour made for the clan leaders themselves, and your daemon engines may be made Hellbound, once their crews have the experience. No one who serves the Tower stands higher.")
+                : new TextObject("{=dz_revolt_unlock_5c}The Forge will sell you the arms and armour made for the clan leaders themselves. No one who serves the Tower stands higher."),
         };
 
         /// <summary>What the player's next rank asks of him, as the Taskmaster says it.</summary>
@@ -294,6 +338,7 @@ namespace TOR_DawiZharr
             _rank = Math.Max(_rank, part);
             _escapes = 0;
             _retryAt = CampaignTime.Zero;
+            if (part >= Parts) BreakRedEye();
             if (choice == Choice.Furnace)
                 Blackshard.Add(Hero.MainHero, FurnaceShards, LedgerBehavior.FromRevolt);
             else if (choice == Choice.ReturnGuns)

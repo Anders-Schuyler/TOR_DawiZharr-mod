@@ -42,7 +42,8 @@ namespace TOR_DawiZharr
         internal const int Places = 8 - SlotsBack; // one K'daai's room in the player's party
         internal const string LegionId = "dawi_zharr_clan_1"; // Drazhoath's, the K'daai clan (Anders 2026-12-24)
         // a lord's K'daai of either kind, by the shrine: 6 lords with 6 and 12 with 3 are 72 in all, as 18 with 4 were
-        private const int MostInLegionParty = 6, MostInParty = 3;
+        private static int MostInLegionParty => DzSettings.KdaaiPerLegionParty;
+        private static int MostInParty => DzSettings.KdaaiPerLordParty;
 
         [HarmonyPatch(typeof(TORPartySizeModel), nameof(TORPartySizeModel.GetPartyMemberSizeLimit))]
         private static class LighterKdaai

@@ -27,8 +27,10 @@ namespace TOR_DawiZharr
     /// </summary>
     public class EscapesBehavior : CampaignBehaviorBase
     {
-        public const float MoraleThreshold = 30f, MaxDailyChance = 0.08f;
-        public const int HeldPerHobgoblin = 3, BlackOrcWeight = 3, WageDaysStolen = 3;
+        public static float MoraleThreshold => DzSettings.EscapeMoraleThreshold;
+        public static float MaxDailyChance => DzSettings.EscapeMaxDailyChance;
+        public const int BlackOrcWeight = 3, WageDaysStolen = 3;
+        public static int HeldPerHobgoblin => DzSettings.SlavesHeldPerHobgoblin;
         public const int OverseerTier = 4; // Anders 2026-12-14: "should be tier 4 atleast" (Veteran Cutthroat, Marksman, Sneaky Git, Wolf Ravager and up)
         internal const string HobgoblinPrefix = "tor_cd_hobgoblin_";
         internal static readonly string[] BlackOrcIds = { "tor_cd_black_orc", "tor_cd_black_orc_brute", "tor_cd_black_orc_boss" };

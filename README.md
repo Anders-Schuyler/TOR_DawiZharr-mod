@@ -1,12 +1,14 @@
 # The Old Realms: Dawi-Zharr (source code)
 
-The C# source of **TOR Dawi Zharr**, a submod for [The Old Realms](https://github.com/TheOldRealms/TOR_Core) (Mount & Blade II: Bannerlord). It adds the chaos dwarfs of Zharr-Naggrund to the campaign as a full
+The C# source of **TOR Dawi Zharr**, a submod for [The Old Realms](https://github.com/TheOldRealms/TOR_Core_public) (Mount & Blade II: Bannerlord). It adds the chaos dwarfs of Zharr-Naggrund to the campaign as a full
 kingdom: three clans with their own troops, sorcerers, war machines, religion and careers, and a way to play as one of them.
 
 **New to the mod? Read the [player guide](https://anders-schuyler.github.io/TOR_DawiZharr-mod/):** troops, the Forge, Blackshard, the great guns, the steam engines and more.
 
 This repository holds **the source of the mod's DLL and the guide**. To play you need the finished mod, not these files. It comes as two items on the Steam Workshop:
 [The Old Realms: Dawi-Zharr](https://steamcommunity.com/sharedfiles/filedetails/?id=3856894242) and its [Assets](https://steamcommunity.com/sharedfiles/filedetails/?id=3856893313). While an update of the main mod waits for its check on Steam, the same version is under [Releases](https://github.com/Anders-Schuyler/TOR_DawiZharr-mod/releases), with the steps to install it.
+
+**The source on `main` is ahead of the released mod.** Players have v0.6.1; its source is under the tag [`v0.6.1`](https://github.com/Anders-Schuyler/TOR_DawiZharr-mod/tree/v0.6.1). What has changed since, not released yet, is at the top of the [changelog](CHANGELOG.md).
 
 ## Crashes and bugs
 

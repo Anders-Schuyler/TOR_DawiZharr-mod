@@ -33,7 +33,8 @@ namespace TOR_DawiZharr
     ///   1 Overseer: tier 5 weapons and armour;
     ///   2 Taskmaster: tier 6 weapons, the Infernal Guard's arms and armour, the Starbrand Fireglaive;
     ///   3 Hellforge Castellan: tier 6 armour and the named pieces (Named), the other two Fireglaives among them;
-    ///   4 Despot of Zharr: the clan leaders' own pieces, one of each in a campaign (TaskmasterBehavior.LeadersPieceSold).
+    ///   5 Hand of the Tower: the clan leaders' own pieces, one of each on a visit (Anders 2026-12-27: "clean leader equipment can be sold at forge once
+    ///      player is top tier with dawi zharr"; until then rank 4 and one of each in a whole campaign, never again even if lost).
     /// The market lock: every Dawi-Zharr item of rank 1 and up is taken out of the merchandise on each load (the
     /// XML stays as it is) and out of every town's market each day, since AI parties sell their loot to towns. So
     /// the Forge is the only place to buy them; what the player already has or loots stays theirs.
@@ -71,7 +72,12 @@ namespace TOR_DawiZharr
 
         // Not merchandise, yet never the Forge's wares either: the parts of Astragoth's walker, the K'daai's armour and axes. Not among NotSold,
         // so that they are still cleared out of the markets.
-        private static readonly string[] NotForSale = { "tor_cd_astragoth_walker_", "tor_cd_kdaai_", "tor_cd_weapon_axe_kdaai_" };
+        private static readonly string[] NotForSale = { "tor_cd_astragoth_walker_", "tor_cd_kdaai_", "tor_cd_weapon_axe_kdaai_",
+            // the Black Orcs' own arms and boots, and the light pieces an Acolyte starts in (review 2026-12-27: both had come on sale by themselves,
+            // the orcs' before their models were published)
+            "tor_cd_weapon_black_orc_", "tor_cd_leg_black_orc_", "tor_cd_body_acolyte_", "tor_cd_head_acolyte_", "tor_cd_leg_acolyte_",
+            // the Bull Centaur's arms, sized for his hands (2026-12-27)
+            "tor_cd_weapon_bull_centaur_", "tor_cd_weapon_shield_bull_centaur_" };
 
         // Sold for gold alone, no Blackshard: the practice pistol and its shot, so a new character can train the
         // gunpowder skill before earning any shards (Anders 2026-12-07).
@@ -139,7 +145,7 @@ namespace TOR_DawiZharr
         {
             bool weapon = item.WeaponComponent != null;
             if (FixedRank.TryGetValue(item.StringId, out var fixedRank)) return fixedRank;
-            if (IsLeaders(item)) return 4; // Anders 2026-12-24: "for top ranked players to purchase as end-game content"
+            if (IsLeaders(item)) return SlaveRevoltBehavior.MaxRank; // the top Standing (Anders 2026-12-24: "for top ranked players to purchase as end-game content"; 2026-12-27: "top tier")
             if (Named.Contains(item.StringId)) return 3;
             if (item.Tier >= ItemObject.ItemTiers.Tier6) return weapon ? 2 : 3;
             if (infernalGuard || item.StringId.Contains("fireglaive")) return 2; // the Starbrand, in place of the plain Fireglaive (gone 2026-12-24)
@@ -190,7 +196,7 @@ namespace TOR_DawiZharr
         // e.g. "rank 0: 30, rank 1: 12 [...ids...]": the log says what went where, for checking the tiers
         private static string Summary()
         {
-            return string.Join("; ", Enumerable.Range(0, SlaveRevoltBehavior.MaxRank).Select(rank => // nothing for sale at the last one
+            return string.Join("; ", Enumerable.Range(0, SlaveRevoltBehavior.MaxRank + 1).Select(rank =>
             {
                 var ids = InForge.Where(i => RankOfItem[i] == rank).Select(i => i.StringId + " (T" + ((int)i.Tier + 1) + ", " + Shards(i) + ")");
                 return "rank " + rank + ": " + string.Join(", ", ids);
@@ -248,7 +254,6 @@ namespace TOR_DawiZharr
                 var roster = new ItemRoster();
                 foreach (var item in ForSale(SlaveRevoltBehavior.Rank()))
                 {
-                    if (IsLeaders(item) && TaskmasterBehavior.LeadersPieceSold(item.StringId)) continue;
                     bool ammo = item.WeaponComponent?.PrimaryWeapon?.IsConsumable == true;
                     roster.AddToCounts(item, ammo ? MBRandom.RandomInt(2, 6) : IsLeaders(item) ? 1 : MBRandom.RandomInt(1, 4));
                 }
@@ -313,6 +318,11 @@ namespace TOR_DawiZharr
             return bought;
         }
 
+        private static int Owed(List<(ItemObject Item, int Count)> bought) => bought.Sum(b => b.Count * Shards(b.Item));
+
+        /// <summary>Blackshard for what the player has taken from the Forge's side so far (ForgeShopTotal.cs shows it while he trades).</summary>
+        internal static int Owed(InventoryLogic logic) => Owed(Bought(logic));
+
         private static List<(GunSpec Gun, int Count)> GunsAmong(List<(ItemObject Item, int Count)> bought) =>
             bought.Select(b => (Gun: OurGuns.OfItem(b.Item.StringId), b.Count)).Where(b => b.Gun != null).ToList();
 
@@ -352,7 +362,7 @@ namespace TOR_DawiZharr
                 {
                     if (!IsForge(__instance)) return true;
                     var bought = Bought(__instance);
-                    int owed = bought.Sum(b => b.Count * Shards(b.Item));
+                    int owed = Owed(bought);
                     int balance = Blackshard.Balance(Hero.MainHero);
                     var why = NoPlaces(bought) ?? TooMuchSold(__instance, bought);
                     if (why == null && owed <= balance)
@@ -389,7 +399,6 @@ namespace TOR_DawiZharr
                         _town.Town.ChangeGold(-count * gun.Gold); // a gun's denars leave the town: its market would buy loot with them
                         ModLog.Info("Forge: bought " + count + " " + gun.ItemId + " for " + shards + " Blackshard and " + count * gun.Gold + " denars");
                     }
-                    foreach (var id in _pendingLeaders) TaskmasterBehavior.SellLeadersPiece(id);
                     if (_pendingShards > 0)
                     {
                         Blackshard.Add(Hero.MainHero, -forGuns, LedgerBehavior.ToGuns);

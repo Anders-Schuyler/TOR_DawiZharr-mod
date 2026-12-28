@@ -21,7 +21,9 @@ namespace TOR_DawiZharr
     /// whoever stands in a flat shot's way before him), now or by the time it gets there (their way there at
     /// their present speed). A refused shot makes TOR's gunner (FieldSiegeWeaponAI) pick again: another man, but of the same formation,
     /// for it always takes the formation it values most. So after SkipAfter refusals in a row that formation is left out for SkipTime
-    /// seconds, and the gun turns to the next, or waits. TOR's guns, and a gun the player aims, keep TOR's rule.
+    /// seconds, and the gun turns to the next, or waits. A steam engine of its own side anywhere in the shot's way refuses it too, whoever
+    /// stands at the target (Anders 2026-12-28: "magma cannon shot a friendly iron daemon"): the engine is one agent, a point, to the tests
+    /// above, and its hull began within the paces before the muzzle they leave to the crew. TOR's guns, and a gun the player aims, keep TOR's rule.
     /// </summary>
     internal static class HoldFire
     {
@@ -42,7 +44,7 @@ namespace TOR_DawiZharr
         // by gun, and gone with it
         private static readonly ConditionalWeakTable<BaseFieldSiegeWeapon, Gunner> Gunners = new();
         private static AccessTools.FieldRef<FieldSiegeWeaponAI, BaseFieldSiegeWeapon> _gunOf;   // read in battle, so that a change in TOR ends in Fail
-        private static bool _logged, _failed;
+        private static bool _logged, _loggedMachine, _failed;
 
         private static bool Hold(BaseFieldSiegeWeapon gun)
         {
@@ -58,13 +60,15 @@ namespace TOR_DawiZharr
             var aim = GunAim.AimOf(gun);
             // a man the gun cannot hit counts as refused too: TOR's gunner lets a target go only after a shot or when this says no
             bool canHit = aim != null && GunAim.CanHit(gun, aim);
-            gunner.Holds = !canHit || TooManyFriends(gun, GunAim.BurstPoint(gun, aim), aim.Shot.Time, radius.Value * DeadlyShare);
+            bool machine = canHit && IronDaemonMissionLogic.OwnMachineInWay(gun.PilotAgent, GunAim.Way(gun, aim), GunAim.Step);
+            if (machine && !_loggedMachine) { _loggedMachine = true; ModLog.Info("hold fire: " + ((gun as ArtilleryRangedSiegeWeapon)?.DisplayName ?? "a gun") + " waits, a steam engine of its own side is in the way"); }
+            gunner.Holds = !canHit || machine || TooManyFriends(gun, GunAim.BurstPoint(gun, aim), aim.Shot.Time, radius.Value * DeadlyShare);
             if (!gunner.Holds)
             {
                 gunner.Refused = 0;
                 return false;
             }
-            if (canHit && !_logged) { _logged = true; ModLog.Info("hold fire: " + ((gun as ArtilleryRangedSiegeWeapon)?.DisplayName ?? "a gun") + " spares its own men and looks for another target"); }
+            if (canHit && !machine && !_logged) { _logged = true; ModLog.Info("hold fire: " + ((gun as ArtilleryRangedSiegeWeapon)?.DisplayName ?? "a gun") + " spares its own men and looks for another target"); }
             if (++gunner.Refused >= SkipAfter && target.Formation != null)
             {
                 gunner.Refused = 0;

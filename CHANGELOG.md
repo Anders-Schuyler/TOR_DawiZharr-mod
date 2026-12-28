@@ -2,6 +2,34 @@
 
 Only versions made for players. The source of each released one is tagged with its number.
 
+## Next version (not released yet)
+
+- The names offered for your character and clan, and given to new notables and companions, are no longer those of the kingdom's lords; there are more of them.
+- The Black Orcs' armour no longer carries the greenskin tribes' painted marks, and they carry weapons forged by their masters: the Zharr Black Orc Axe, Greataxe and Boss Cleaver (same reach and damage as before).
+- Burn scars and brands on Dawi Zharr faces are flesh-coloured, no longer greyish.
+- The K'daai glide over the ground instead of running.
+- The K'daai Fireborn and the Manburner cut through: a swing goes on into the next man, and their strong swings break a shield's block from any side.
+- The K'daai's burning bodies glow far more strongly, like molten fire; the flames on their shoulders are gone, small ones lick at the hem.
+- Molten helmets, burning blades, runes and Astragoth's walker glow by day as well as at night.
+- The molten and white-hot weapons glow without flames playing round them; their fire damage and burning are as before.
+- Engineers go to a gun you place within a few seconds, instead of sometimes standing in their ranks for minutes.
+- Gun crews of the AI no longer fire through a steam engine of their own side.
+- The Magma Cannon's loader carries a glowing ball; it bursts into flame only as it is fired.
+- NEW: a sorcerer companion, the Cinder-Seer, in the taverns. He knows Burning Wrath and learns the rest of the Lore of Hashut from the Daemonsmiths.
+- NEW: handing in the third hunt of the slave revolt ends the war with the Red Eye tribe for good.
+- Enemy guns now aim at your steam engines before anything else, and so do yours at an enemy's.
+- The Taskmaster's talk has three branches: captives, the foundry, the Tower.
+- CHANGED: the clan leaders' own weapons and armour are for a Hand of the Tower, the highest rank (was rank 4), and are no longer limited to one of each in a campaign.
+- CHANGED: the mine gang and the weekly tribute to the Tower are gone. Slaves handed back at a Forge go down the town's mines, and they are what the Mine Quota Edict counts.
+- CHANGED: the Goblin and Orc Chain-Slaves are gone. A Slave rises straight to Labourer; a greenskin captive of tier 4 or above is chained as a Labourer.
+- A custom battle fields at most 4 steam engines a side (a setting).
+- NEW: ten encyclopedia pages (under Concepts; the filter The Old Realms shows them) with the mod's rules: Blackshard, the Forge and your Standing, slaves, troops, the great guns, the steam engines, standards, Hashut, Blackshard iron, the Edicts.
+- The Forge's trade screen shows what your choice costs in Blackshard as you pick, not only at Done.
+- The Forge Muster lets you take no more troops than your party has room for (until now it checked only K'daai and steam engines).
+- NEW: a settings file. 58 numbers (prices, weekly stocks, yields, chances, the K'daai's speed) can be changed in a small file of your own that updates leave alone. The guide's new Settings page lists them all.
+- CHANGED RULE: Dawi Zharr spellcasters no longer ignore the weight of all armour. Only Blackshard iron leaves the Winds of Magic alone: the armour of the Infernal Guard and above, the lords' armour and the three clan leaders' own pieces (each says so in its tooltip). Anything else slows the Winds as it does for every other caster in The Old Realms. The guide's page on Hashut has the list and examples. The Acolyte of Hashut starts in lighter forge pieces of their own, which do not slow the Winds at all.
+- The Acolyte of Hashut starts in a smith's iron apron and a skull mask, no longer in a merchant's robe.
+
 ## v0.6.1 (2026-12-26)
 
 With Dawi Zharr Assets v0.3.1: update both together. Start a new campaign; a save from v0.6.0 may not load.

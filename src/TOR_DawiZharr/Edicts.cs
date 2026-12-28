@@ -37,8 +37,12 @@ namespace TOR_DawiZharr
     /// </summary>
     public class EdictsBehavior : CampaignBehaviorBase
     {
-        public const int DaysBetween = 42, DaysToMeet = 30, DaysToConquer = 60, FirstDelay = 14;
-        public const int MarksForGift = 3, GiftShards = 300, GiftKdaai = 2;
+        public const int FirstDelay = 14;
+        public static int DaysBetween => DzSettings.EdictDaysBetween;
+        public static int DaysToMeet => DzSettings.EdictDaysToMeet;
+        public static int DaysToConquer => DzSettings.EdictDaysToConquer;
+        public const int MarksForGift = 3, GiftKdaai = 2;
+        public static int GiftShards => DzSettings.TowerGiftBlackshard;
         public const float OverseerTake = 0.2f;
         public const int OverseerMaxTake = 500, OverseerDays = 42, PetitionInfluence = 50, PetitionDays = 84;
         public const float OverseerMarkup = 1.25f;
@@ -358,13 +362,13 @@ namespace TOR_DawiZharr
         private void AddDialogs(CampaignGameStarter starter)
         {
             const int priority = 300;
-            starter.AddPlayerLine("dz_edict_ask", TaskmasterBehavior.HubChoices, "dz_edict_status",
+            starter.AddPlayerLine("dz_edict_ask", TaskmasterBehavior.TowerChoices, "dz_edict_status",
                 "{=dz_edict_ask}What does the Tower demand of me?", () => Eligible() && TaskmasterBehavior.IsTaskmasterTalkingNow(),
                 null, priority - 2, null, null);
             starter.AddDialogLine("dz_edict_status", "dz_edict_status", TaskmasterBehavior.HubReturn,
                 "{=dz_edict_status}{DZ_EDICT_STATUS}", SetStatusText, null, priority, null);
 
-            starter.AddPlayerLine("dz_edict_tithe", TaskmasterBehavior.HubChoices, "dz_edict_tithe_paid",
+            starter.AddPlayerLine("dz_edict_tithe", TaskmasterBehavior.TowerChoices, "dz_edict_tithe_paid",
                 "{=dz_edict_tithe}Here is the Tower's tithe: {DZ_EDICT_TITHE} Blackshard.",
                 () => { var e = Active(); if (e == null || e.Kind != EdictKind.IronTithe || !TaskmasterBehavior.IsTaskmasterTalkingNow()) return false; MBTextManager.SetTextVariable("DZ_EDICT_TITHE", e.Needed); return true; },
                 PayTithe, priority + 1, (out TextObject why) => { why = null; var e = Active(); if (e != null && Blackshard.Balance(Hero.MainHero) < e.Needed) why = new TextObject("{=dz_taskmaster_poor}You do not have enough Blackshard."); return why == null; }, null);
@@ -372,7 +376,7 @@ namespace TOR_DawiZharr
                 "{=dz_edict_tithe_paid}He weighs the shards, counts them twice and writes your name in a different ledger. \"The Tower's due. It will be sent up the road with the next convoy.\"",
                 null, null, priority, null);
 
-            starter.AddPlayerLine("dz_edict_petition", TaskmasterBehavior.HubChoices, "dz_edict_petitioned",
+            starter.AddPlayerLine("dz_edict_petition", TaskmasterBehavior.TowerChoices, "dz_edict_petitioned",
                 "{=dz_edict_petition}I would petition the Tower for another task ({COST} influence).",
                 () => { if (Active() == null || !TaskmasterBehavior.IsTaskmasterTalkingNow()) return false; MBTextManager.SetTextVariable("COST", PetitionInfluence); return true; },
                 Petition, priority - 3, CanPetition, null);
@@ -418,7 +422,7 @@ namespace TOR_DawiZharr
 
         // ---------- progress from elsewhere
 
-        /// <summary>Prisoners handed to a Forge (TaskmasterBehavior.TradeDone) and slaves sent down the mines (SlaveMines).</summary>
+        /// <summary>Prisoners handed to a Forge, and slaves from the player's ranks handed back there for the mines (both TaskmasterBehavior.TradeDone).</summary>
         internal static void Count(EdictKind kind, int amount)
         {
             try
@@ -491,7 +495,7 @@ namespace TOR_DawiZharr
         {
             EdictKind.SlaveLevy => new TextObject("{=dz_edict_demand_levy}The furnaces of Zharr-Naggrund are hungry. Hand {COUNT} prisoners to the Taskmaster of any Dawi Zharr Forge."),
             EdictKind.IronTithe => new TextObject("{=dz_edict_demand_tithe}The Tower's war chest wants metal. Pay {COUNT} Blackshard to the Taskmaster of any Dawi Zharr Forge."),
-            EdictKind.MineQuota => new TextObject("{=dz_edict_demand_mines}The mines of the beachhead fall short of their quota. Send {COUNT} slaves down the mines."),
+            EdictKind.MineQuota => new TextObject("{=dz_edict_demand_mines2}The mines of the beachhead fall short of their quota. Hand {COUNT} slaves from your ranks back to a Forge."),
             EdictKind.BurnGreenskins => new TextObject("{=dz_edict_demand_greenskins}Greenskin vermin prowl too near our holdings. Destroy {COUNT} of their warbands."),
             EdictKind.TakeFortress => new TextObject("{=dz_edict_demand_fortress}{TARGET} stands in the Tower's way. Take it for the Dawi Zharr."),
             _ => new TextObject("{=dz_edict_demand_guns}The Tower would see its engines prove their worth. Win {COUNT} battles with one of our war machines on the field."),
@@ -522,7 +526,7 @@ namespace TOR_DawiZharr
                 {
                     EdictKind.SlaveLevy => new TextObject("{=dz_edict_task_levy}Prisoners handed to a Forge"),
                     EdictKind.IronTithe => new TextObject("{=dz_edict_task_tithe}Blackshard paid"),
-                    EdictKind.MineQuota => new TextObject("{=dz_edict_task_mines}Slaves sent down the mines"),
+                    EdictKind.MineQuota => new TextObject("{=dz_edict_task_mines2}Slaves handed back to a Forge"),
                     EdictKind.BurnGreenskins => new TextObject("{=dz_edict_task_greenskins}Greenskin warbands destroyed"),
                     EdictKind.TakeFortress => new TextObject("{=dz_edict_task_fortress}{TARGET} taken").SetTextVariable("TARGET", _target?.Name ?? new TextObject("")),
                     _ => new TextObject("{=dz_edict_task_guns}Battles won with a war machine"),

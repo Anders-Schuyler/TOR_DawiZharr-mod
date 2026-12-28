@@ -251,57 +251,9 @@ namespace TOR_DawiZharr
             }
         }
 
-        /// <summary>
-        /// Armour and Winds of Magic (Anders 2026-12-01). TORAbilityModel.GetWindsRechargeRate cuts a main-party
-        /// spellcaster's regen by (armour weight - 5) / 15; TOR spares only vampire companions and players with the
-        /// Arkayne or Warden of Talsyn perk (AI lords outside the player's party get a flat rate and no penalty).
-        /// Dawi-Zharr casters fight in heavy armour, so they are spared too. Installed TOR (v1.3.15, built 2026-05-28)
-        /// returns a plain float with no breakdown, so a postfix cannot cancel only this term: the transpiler passes
-        /// the penalty (the method's only Mathf.Max call) through Adjust, which zeroes it for Dawi-Zharr characters.
-        /// TOR's development branch changed the method on 2026-06-26. The code put in reads argument 1 as a CharacterObject and a float
-        /// from the stack, so on any other signature it would be invalid for every caster: the patch then leaves itself out (Prepare).
-        /// </summary>
-        [HarmonyPatch(typeof(TORAbilityModel), nameof(TORAbilityModel.GetWindsRechargeRate))]
-        internal static class ArmourNoBurden
-        {
-            private static bool Prepare()
-            {
-                var methods = typeof(TORAbilityModel).GetMethods(AccessTools.all).Where(m => m.Name == "GetWindsRechargeRate").ToList();
-                if (methods.Count == 1 && Fits(methods[0])) return true;
-                ModLog.Error("armour-weight exemption for Winds of Magic: TOR changed GetWindsRechargeRate, the rule is off");
-                return false;
-            }
-
-            internal static bool Fits(System.Reflection.MethodInfo method) =>
-                !method.IsStatic && method.ReturnType == typeof(float)
-                && method.GetParameters().Select(p => p.ParameterType).SequenceEqual(new[] { typeof(CharacterObject) });
-
-            private static System.Collections.Generic.IEnumerable<CodeInstruction> Transpiler(
-                System.Collections.Generic.IEnumerable<CodeInstruction> instructions)
-            {
-                int anchors = 0;
-                foreach (var instruction in instructions)
-                {
-                    yield return instruction;
-                    if ((instruction.opcode == System.Reflection.Emit.OpCodes.Call || instruction.opcode == System.Reflection.Emit.OpCodes.Callvirt)
-                        && instruction.operand is System.Reflection.MethodInfo method
-                        && method.Name == "Max" && method.DeclaringType?.Name == "Mathf" && method.ReturnType == typeof(float))
-                    {
-                        yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Ldarg_1); // baseCharacter (arg 0 is the model)
-                        yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Call,
-                            AccessTools.Method(typeof(ArmourNoBurden), nameof(Adjust)));
-                        anchors++;
-                    }
-                }
-                if (anchors != 1)
-                    ModLog.Error("armour-weight exemption for Winds of Magic: expected 1 anchor in TOR's regen, found " + anchors);
-            }
-
-            public static float Adjust(float weightPenalty, CharacterObject character)
-            {
-                return character?.Culture?.StringId == CultureId ? 0f : weightPenalty;
-            }
-        }
+        // Armour and Winds of Magic: until 2026-12-27 a patch here (ArmourNoBurden) spared every Dawi Zharr caster the whole of TOR's
+        // armour-weight cut. Anders 2026-12-27: only the weight of Blackshard iron armour is ignored. The rule is now the iron's, not the
+        // culture's: BlackshardIron.cs.
 
         /// <summary>
         /// Culture resource. TOR gives each playable culture one custom resource (Prestige, Oath Gold, Teef...) and

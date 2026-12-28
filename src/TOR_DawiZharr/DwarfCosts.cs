@@ -20,9 +20,10 @@ namespace TOR_DawiZharr
     /// </summary>
     internal static class DwarfCosts
     {
-        public const float Factor = 1.5f;
+        public static float Factor => DzSettings.DwarfTroopCostFactor;
         // A war machine's wage a day (Anders 2026-12-24: "2-3x top-tier cavalry troop"): TOR pays its highest knights 40, so two and a half times that.
-        internal const int MachineWage = 100, HellboundWage = 120; // the Hellbound one three times
+        internal static int MachineWage => DzSettings.MachineWage; // the Hellbound one three times
+        internal static int HellboundWage => DzSettings.HellboundMachineWage;
         private static int _dwarfRace = -1;
         private static readonly TextObject Label = new("{=dz_dwarf_cost}Dawi Zharr dwarf");
 

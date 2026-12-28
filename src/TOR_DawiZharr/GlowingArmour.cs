@@ -16,6 +16,9 @@ namespace TOR_DawiZharr
     /// strength (w) is below the value here gets the values below. The editor's 2 did not read as hot in daylight
     /// (Anders's screenshots, 2026-12-07), so the value here is a floor, not only a backup. Only missions: the
     /// inventory and party screens show what the editor set.
+    /// By the light since 2026-12-28 (Anders: "Yes, make them glow"): the strengths below are what he settled in battles at dusk, and by day
+    /// they added next to nothing to the picture; Lit multiplies them by KdaaiBody.Daylight and the setting GearGlow. "dz.gear_glow PERCENT"
+    /// in the console tries another strength in a running battle (cheats on).
     /// </summary>
     internal sealed class GlowingArmourMissionLogic : MissionLogic
     {
@@ -38,6 +41,10 @@ namespace TOR_DawiZharr
             ["dz_molten_axe_head_002"] = (0.3f, 0.5f, 0.6f, 4f),
             // the ember and white-hot blades of build_molten_tiers.py (waiting for the publish; strength by tier: Fill)
             [TierBlades] = (0.3f, 0.5f, 0.6f, 3f),
+            // the Bull Centaurs' heads (heat_centaur_blades.py, Anders 2026-12-28); painted like the blades above, so 3, 4 and 5 by tier
+            ["dz_centaur_axe_head_001"] = (0.3f, 0.5f, 0.6f, 3f),
+            ["dz_centaur_great_axe_head_001"] = (0.3f, 0.5f, 0.6f, 4f),
+            ["dz_centaur_halberd_head_001"] = (0.3f, 0.5f, 0.6f, 5f),
             // the clan leaders' glowing weapon heads (2026-12-21, build_dz_wargear.py): the Obsidian Axe, the Black Hammer
             ["dz_obsidian_axe_head_001"] = (0.3f, 0.5f, 0.6f, 4f),
             ["dz_hashut_hammer_head_001"] = (0.3f, 0.5f, 0.6f, 4f),
@@ -50,7 +57,8 @@ namespace TOR_DawiZharr
             ["dz_burning_sceptre_001"] = (0.3f, 0.5f, 0.6f, 4f),
             ["dz_astragoth_walker"] = (0f, 0f, 0f, 2f),
             // the artillery crew's coal tongs (2026-12-22, waiting for the publish): the coal
-            ["dz_crew_tools"] = (0.3f, 0.5f, 0.6f, 4f),
+            // steady since 2026-12-28: the flicker left a quarter of the 4, and at noon the coal looked painted (Anders' picture)
+            ["dz_crew_tools"] = (0f, 0f, 0f, 2f),
             // not the Fireglaives (dz_fireglaive_mk3) and the hand bombs (dz_bombs): ranged and thrown weapons get no material with self_illumination (balls of light)
         };
 
@@ -69,6 +77,39 @@ namespace TOR_DawiZharr
             "dz_hob_khuzait_helmet", "dz_hob_khuzait_helmet_fur",
         };
 
+        private const string KdaaiMaterial = "dz_kdaai_fireborn";
+
+        private static bool IsBody(TaleWorlds.Library.Vec3 found, Agent agent) =>
+            found.z == 0f && System.Math.Abs(found.w - KdaaiBody.Heat(agent.Character?.StringId)) < 0.01f + found.w * 0.001f;
+
+        private static float? _tried;       // dz.gear_glow in percent, until the battle ends
+        private float _light = 1f;          // read once a man: every one of his meshes gets the same
+
+        private static float Factor => (_tried ?? DzSettings.GearGlow) / 100f * KdaaiBody.Daylight;
+
+        private static bool Near(float found, float wanted) => System.Math.Abs(found - wanted) < 0.01f + System.Math.Abs(wanted) * 0.001f;
+
+        /// <summary>Tries another strength for every glowing thing but the K'daai's bodies on the field, till the battle's end.</summary>
+        [TaleWorlds.Library.CommandLineFunctionality.CommandLineArgumentFunction("gear_glow", "dz")]
+        public static string TryGlow(List<string> args)
+        {
+            if (TaleWorlds.Core.Game.Current == null || !TaleWorlds.Core.Game.Current.CheatMode) return "Cheat mode is off.";
+            if (args == null || args.Count != 1 || !float.TryParse(args[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float percent)
+                || !(percent >= 0f && percent <= 1000f))
+                return "Usage: dz.gear_glow PERCENT (0 to 1000, normal is " + DzSettings.GearGlow.ToString("0") + ").";
+            var logic = Mission.Current?.GetMissionBehavior<GlowingArmourMissionLogic>();
+            if (logic == null) return "Only in a battle.";
+            _tried = percent;
+            int before = logic._filled;
+            foreach (var agent in Mission.Current.Agents)
+                if (agent.IsActive()) logic.Light(agent);
+            string text = (logic._filled - before) + " meshes glow at " + percent.ToString("0") + "% now, " + Factor.ToString("0.0") + " times their strength at dusk";
+            ModLog.Info("gear glow: " + text);
+            return text + ".";
+        }
+
+        private int _bodies;
+        private string _heat;
         private int _filled;
         private int _capped;
         private readonly HashSet<string> _told = new();
@@ -94,15 +135,19 @@ namespace TOR_DawiZharr
             ["tor_cd_unique_daemonspite_crucible"] = 0f, ["tor_cd_unique_obsidian_axe"] = 0f, ["tor_cd_unique_black_hammer_of_hashut"] = 0f,
             [FlamethrowerMissionLogic.Thrower] = 0f,
             ["tor_cd_weapon_crew_tongs_001"] = 0f,
+            ["tor_cd_weapon_bull_centaur_axe_001"] = 0f, ["tor_cd_weapon_bull_centaur_great_axe_001"] = 0f, ["tor_cd_weapon_bull_centaur_halberd_001"] = 0f,
         };
         // the same axes burn hotter in a Manburner's hands
         private const string Manburner = "tor_cd_kdaai_manburner";
 
-        public override void OnAgentBuild(Agent agent, TaleWorlds.Core.Banner banner)
+        public override void OnAgentBuild(Agent agent, TaleWorlds.Core.Banner banner) => Light(agent);
+
+        private void Light(Agent agent)
         {
             try
             {
                 if (agent == null || agent.IsMount) return; // the K'daai's minotaur body counts as no human
+                _light = Factor;
                 try
                 {
                     GlowWeapons(agent);
@@ -130,12 +175,26 @@ namespace TOR_DawiZharr
                         mesh.Color2 = 0xFFFFFFFF;
                     }
                     if (!Glow.TryGetValue(name, out var g)) continue;
-                    if (System.Math.Abs(mesh.GetVectorArgument().w - g.W) < 0.01f) // brighter than ours is brought down as well
+                    var found = mesh.GetVectorArgument();
+                    if (name == KdaaiMaterial && IsBody(found, agent)) // his burning body, set by KdaaiBody.cs; his armour's runes are below
+                    {
+                        if (_bodies++ == 0)
+                        {
+                            _heat = KdaaiBody.Told;
+                            ModLog.Info("glowing armour: the first burning K'daai body, " + _heat);
+                        }
+                        continue;
+                    }
+                    // brighter than ours is brought down as well, and a flicker we do not want is taken out: until 2026-12-28 only the
+                    // strength was compared, and the K'daai and the walker kept the kit's flicker, which left a quarter of their glow
+                    float lit = g.W * _light;
+                    if (Near(found.w, lit) && System.Math.Abs(found.x - g.X) < 0.01f
+                        && System.Math.Abs(found.y - g.Y) < 0.01f && System.Math.Abs(found.z - g.Z) < 0.01f)
                     {
                         _kept++;
                         continue;
                     }
-                    mesh.SetVectorArgument(g.X, g.Y, g.Z, g.W);
+                    mesh.SetVectorArgument(g.X, g.Y, g.Z, lit);
                     _filled++;
                 }
             }
@@ -180,12 +239,13 @@ namespace TOR_DawiZharr
                 {
                     var meta = entity.GetMetaMesh(m);
                     if (meta == null) continue;
-                    for (int i = 0; i < meta.MeshCount; i++) Fill(meta.GetMeshAtIndex(i), heat);
+                    // the flamethrower stays low: ranged weapons that glow turned into balls of light (2026-12-24)
+                    for (int i = 0; i < meta.MeshCount; i++) Fill(meta.GetMeshAtIndex(i), heat, id.StartsWith(FlamethrowerMissionLogic.Thrower, System.StringComparison.Ordinal) ? 1f : _light);
                 }
             }
         }
 
-        private void Fill(Mesh mesh, float heat)
+        private void Fill(Mesh mesh, float heat, float light)
         {
             var name = mesh?.GetMaterial()?.Name;
             if (name == null) return;
@@ -194,7 +254,7 @@ namespace TOR_DawiZharr
             if (heat > 0f)
             {
                 if (name == TierBlades) heat = heat >= White ? 5f : 3f;
-                mesh.SetVectorArgument(g.X, g.Y, g.Z, heat); // its tier's strength, brighter or dimmer than the editor's
+                mesh.SetVectorArgument(g.X, g.Y, g.Z, heat * light); // its tier's strength, brighter or dimmer than the editor's
                 _filled++;
                 return;
             }
@@ -202,17 +262,21 @@ namespace TOR_DawiZharr
             if (_told.Add(name)) // the glare of 2026-12-23/24: what does the engine set on a carried weapon?
                 ModLog.Info($"glowing armour: {name} came with {found.x:0.##}, {found.y:0.##}, {found.z:0.##}, {found.w:0.##}");
             // a floor and a ceiling: nothing of ours is made brighter than its value here
-            if (found.w >= g.W && found.w <= g.W * 1.01f) { _kept++; return; }
-            if (!(found.w < g.W)) _capped++;
-            mesh.SetVectorArgument(g.X, g.Y, g.Z, g.W);
+            float lit = g.W * light;
+            if (Near(found.w, lit) && System.Math.Abs(found.z - g.Z) < 0.01f) { _kept++; return; }
+            if (!(found.w < lit)) _capped++;
+            mesh.SetVectorArgument(g.X, g.Y, g.Z, lit);
             _filled++;
         }
 
+        public override void AfterStart() => _tried = null;
+
         protected override void OnEndMission()
         {
+            if (_bodies > 0) ModLog.Info("glowing armour: " + _bodies + " meshes of burning K'daai bodies, " + _heat);
             if (_filled + _kept > 0)
                 ModLog.Info("glowing armour: " + _kept + " meshes kept the editor's glow, " + _filled
-                            + " got ours" + (_capped > 0 ? ", " + _capped + " of them were too bright" : ""));
+                            + " got ours, " + Factor.ToString("0.0") + " times their strength at dusk" + (_capped > 0 ? ", " + _capped + " of them were too bright" : ""));
         }
     }
 }

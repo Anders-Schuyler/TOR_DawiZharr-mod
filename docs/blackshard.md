@@ -27,7 +27,6 @@ A good handover also brings you slaves, as far as the Forge has them and you hav
 | Way | What it brings |
 |---|---|
 | Melting mail and plate at the Forge | 1 for every 400 denars of worth |
-| [Slaves in the mines](slaves.md#the-mines) | about 0.35 a week for each worker, until he dies |
 | Dawi Zharr villages you own | 1 a day each, 3 a day from one that mines iron, silver, salt or clay |
 | Serving a Dawi Zharr lord as a hireling | about 1 a day, more with every battle you fight |
 | Two [career](careers.md) choices | 2 a day from the Daemonsmith's Blood Offering, 3 from the Hellforge Engineer's Master of the Forge |
@@ -44,7 +43,6 @@ A good handover also brings you slaves, as far as the Forge has them and you hav
 | [Binding a daemon](hashut.md#binding-daemons) into your gear | 30 or 80 |
 | [Great guns](guns.md) | 120, 140 or 160, besides the gold |
 | [Steam engines](machines.md) | 300 to buy, 10 a day to run |
-| Tribute to the Tower | 250 for 25 influence, if you serve the Dawi Zharr |
 
 ## Good to know
 

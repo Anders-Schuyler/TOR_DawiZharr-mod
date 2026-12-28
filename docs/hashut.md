@@ -46,7 +46,31 @@ Choose **Go to the Daemonsmiths' hall** in Ungor-Zharr or The Thousand Chains. I
 
 - Every caster of ours knows Minor Magic as well.
 - If you know the Lore of Hashut yourself, the Daemonsmith teaches you one more for **5,000 denars**: Fire or Metal, not both. Companions cannot learn it.
-- Heavy armour does not slow a chaos dwarf's magic.
+
+## Armour and the Winds of Magic
+
+The Old Realms slows a spellcaster's Winds of Magic by the weight of the armour worn: helmet, body, gloves, boots and shoulders together. The first 5 weight is free. Every 15 beyond that takes a whole regeneration away, so at about 20 the Winds stand still and past it they drain.
+
+That holds for the Dawi Zharr too, with one exception: **Blackshard iron does not weigh on the Winds.** A piece of it says so in its tooltip.
+
+| Blackshard iron | Pieces |
+|---|---|
+| The Infernal Guard and above | Hauberk, helms, pauldrons, gauntlets and boots of the Infernal Guard; the Deathmask's hauberk and gauntlets; Ironsworn and Daemon-Forged armour, shoulderpads, bracers and boots; the Molten Helm |
+| The lords | Overlord's Scale, Noble Armour with its bracers, helmet and boots, the Blackshard Pauldrons |
+| The three clan leaders | Their own armour, pauldrons, gauntlets and helms |
+
+Everything else counts in full: warriors' scale, smiths' aprons and kilts, engineers' helmets, hobgoblin and orc gear.
+
+| Worn | Weight that counts | Winds of Magic |
+|---|---|---|
+| Full Infernal Guard armour | 0 | full |
+| Infernal Guard hauberk with a smith's mask, gauntlets and boots | 4.5 | full |
+| Smith's kilt and boots | 13 | about half |
+| The Acolyte's own forge apron, skull mask and boots (the Acolyte's starting kit) | 5 | full |
+| A Hellsmith's iron apron, skull mask, gauntlets, boots | 15.5 | about a third |
+| Full warrior's scale | 35 | none: they drain |
+
+It is the iron that counts, not who wears it. Lords and their armies away from your party are not slowed by armour at all, as in The Old Realms itself.
 
 ## Binding daemons
 
@@ -87,4 +111,5 @@ The Daemonsmiths forge a **K'daai Fireborn** a week in each of the two towns. Yo
 - **Who may buy:** a Fanatic of Hashut, 75 devotion. Your rank does not matter.
 - **Price:** 100 Blackshard.
 - **Room:** he takes the place of three men.
+- **In battle:** weapons cannot parry him, his strong swings break through a raised shield, and a swing goes on into the next man.
 - With experience and 20 Blackshard he rises to a **Manburner**, with hotter fire and a stronger ward.

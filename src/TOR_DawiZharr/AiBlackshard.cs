@@ -25,8 +25,8 @@ namespace TOR_DawiZharr
     /// </summary>
     internal sealed class AiBlackshardBehavior : CampaignBehaviorBase
     {
-        private const int WeeklyStipend = 40;
-        private const int Cap = 2000;
+        private static int WeeklyStipend => DzSettings.LordClanWeeklyBlackshard;
+        private static int Cap => DzSettings.LordClanBlackshardCap;
 
         private Dictionary<string, int> _budget = new();
 

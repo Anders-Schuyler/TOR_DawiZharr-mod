@@ -27,7 +27,7 @@ namespace TOR_DawiZharr
     internal static class GunAim
     {
         private const float Gravity = 9.806f;      // as AimGuide.cs
-        private const float Step = 0.1f;           // seconds; stepped by the mean of the speeds, so coarse steps do
+        internal const float Step = 0.1f;           // seconds; stepped by the mean of the speeds, so coarse steps do
         private const float LongestFlight = 25f;
         private const float AimTime = 0.8f;
         private const int Samples = 12, Halvings = 14;
@@ -102,7 +102,7 @@ namespace TOR_DawiZharr
         }
 
         /// <summary>A direction of the world as turn and elevation in the gun's own frame.</summary>
-        private static void Angles(RangedSiegeWeapon gun, Vec3 direction, out float turn, out float angle)
+        internal static void Angles(RangedSiegeWeapon gun, Vec3 direction, out float turn, out float angle)
         {
             _anglesOf ??= (AnglesOf)Delegate.CreateDelegate(typeof(AnglesOf), AccessTools.Method(typeof(RangedSiegeWeapon), "CalculateLocalAnglesFromGlobalDirection"));
             _anglesOf(gun, direction, out turn, out angle);
@@ -192,6 +192,24 @@ namespace TOR_DawiZharr
             vz -= (Gravity + mz * drag) * Step;
             dx = mx * Step;
             dz = mz * Step;
+        }
+
+        /// <summary>The shot's way to the point aimed at, a point every Step seconds from the muzzle on.</summary>
+        internal static List<Vec3> Way(BaseFieldSiegeWeapon gun, Gunner aim)
+        {
+            var muzzle = AimGuideMissionLogic.Muzzle(gun);
+            var line = (aim.Point - muzzle).AsVec2.Normalized();
+            float friction = Friction(gun), speed = AimGuideMissionLogic.Speed(gun);
+            float x = 0f, z = 0f, vx = speed * MathF.Cos(aim.Shot.Angle), vz = speed * MathF.Sin(aim.Shot.Angle);
+            var way = new List<Vec3> { muzzle };
+            for (float t = 0f; t < LongestFlight && x < aim.Shot.Distance; t += Step)
+            {
+                Fly(friction, ref vx, ref vz, out float dx, out float dz);
+                x += dx;
+                z += dz;
+                way.Add(muzzle + (line * x).ToVec3(z));
+            }
+            return way;
         }
 
         /// <summary>Where the shot bursts: on the first man in its way, whoever he is, else at the point aimed at.</summary>

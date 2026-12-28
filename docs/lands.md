@@ -30,7 +30,7 @@ He led the expedition. He fights with **the Axe of Azgorh** in one hand and **th
 
 The lord of the guns. His **Obsidian Axe** grows deadlier with each kill, **the Chaos Runeshield** guards him and those near him, and **the Armour of Gazrakh** hardens when he is badly hurt.
 
-The leaders' own pieces can be bought at the Forge, one of each, by a [Despot of Zharr](forge.md#the-five-ranks). Only the walker and its Stone Mantle are never sold.
+The leaders' own pieces can be bought at the Forge by a [Hand of the Tower](forge.md#the-five-ranks), the highest rank. Only the walker and its Stone Mantle are never sold.
 
 ## The lands
 
@@ -47,7 +47,7 @@ The leaders' own pieces can be bought at the Forge, one of each, by a [Despot of
 
 ## Companions
 
-The taverns have five kinds of wanderer of our own: two chaos dwarfs, two hobgoblins and a Black Orc. A Dawi Zharr cannot hire the greenskins of other lands.
+The taverns have six kinds of wanderer of our own: three chaos dwarfs, two hobgoblins and a Black Orc. One of the dwarfs, the Cinder-Seer, is a young sorcerer cast out of his temple: he knows Burning Wrath, and the Daemonsmiths teach him the rest of the [Lore of Hashut](hashut.md#the-lore-of-hashut). A Dawi Zharr cannot hire the greenskins of other lands.
 
 ## Your own banner
 

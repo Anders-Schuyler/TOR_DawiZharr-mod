@@ -48,3 +48,4 @@ footer { border-top: 1px solid var(--line); color: var(--soft); font-size: .9rem
   nav summary { display: list-item; }
 }
 @media print { nav, .skip { display: none; } .page { display: block; } }
+main > .notice { border: 1px solid var(--brass); border-left-width: 4px; border-radius: 4px; background: var(--plate); padding: .8rem 1rem; margin: 0 0 1.5rem; }

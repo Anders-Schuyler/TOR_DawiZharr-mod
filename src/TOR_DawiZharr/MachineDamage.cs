@@ -171,6 +171,55 @@ namespace TOR_DawiZharr
             }
         }
 
+        /// <summary>A machine of the gunner's side stands in a shot's way, or will by the time it passes (HoldFire.cs). way: a point every step seconds.
+        /// Asked a few times a second, so where the machine will be up to a second from now counts as well.</summary>
+        internal static bool OwnMachineInWay(Agent gunner, List<Vec3> way, float step)
+        {
+            const float Beside = 0.7f, Top = 4.6f;   // the ball's half and the gunner's error; the chimneys
+            var self = Mission.Current?.GetMissionBehavior<IronDaemonMissionLogic>();
+            if (self == null || gunner == null || way.Count < 2) return false;
+            foreach (var kv in self._hulls)
+            {
+                var h = kv.Value;
+                if (!kv.Key.IsActive() || !h.Fitted || h.Entity == null || !Friendly(gunner, kv.Key, h)) continue;
+                var frame = h.Entity.GetGlobalFrame();
+                var least = new Vec3(-h.HalfWidth - Beside, -h.HalfLength - Beside, -0.5f);
+                var most = new Vec3(h.HalfWidth + Beside, h.HalfLength + Beside, Top);
+                var speed = kv.Key.GetAverageRealGlobalVelocity();
+                bool drives = speed.LengthSquared > 0.25f;
+                if (Passes(way, step, frame, least, most, Vec3.Zero, 0f)) return true;
+                for (float later = 0f; drives && later <= 1f; later += 0.5f)
+                    if (Passes(way, step, frame, least, most, speed, later)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The way, seen from a box that moves at a speed and has done so for some seconds, goes through that box.</summary>
+        private static bool Passes(List<Vec3> way, float step, MatrixFrame frame, Vec3 least, Vec3 most, Vec3 speed, float since)
+        {
+            var from = frame.TransformToLocal(way[0] - speed * since);
+            for (int i = 1; i < way.Count; i++)
+            {
+                var to = frame.TransformToLocal(way[i] - speed * (since + i * step));
+                float enter = 0f, leave = 1f;
+                if (Within(from.x, to.x, least.x, most.x, ref enter, ref leave) && Within(from.y, to.y, least.y, most.y, ref enter, ref leave)
+                    && Within(from.z, to.z, least.z, most.z, ref enter, ref leave)) return true;
+                from = to;
+            }
+            return false;
+        }
+
+        // the part of the way from a to b that lies between least and most, along one side of the box
+        private static bool Within(float a, float b, float least, float most, ref float enter, ref float leave)
+        {
+            float d = b - a;
+            if (Math.Abs(d) < 0.00001f) return a >= least && a <= most;
+            float t = (least - a) / d, u = (most - a) / d;
+            enter = Math.Max(enter, Math.Min(t, u));
+            leave = Math.Min(leave, Math.Max(t, u));
+            return enter <= leave;
+        }
+
         /// <summary>How far a point is from the hull's box, and the box's nearest point to it.</summary>
         private static float FromPlates(Hull h, Vec3 at, out Vec3 nearest)
         {

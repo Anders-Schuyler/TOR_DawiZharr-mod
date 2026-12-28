@@ -11,7 +11,7 @@
 <a class="skip" href="#text">Skip to the text</a>
 <header>
 <a class="home" href="{{ '/' | relative_url }}">Dawi Zharr <span>player guide</span></a>
-<span class="version">for version {{ site.version }}</span>
+<span class="version">{% if site.upcoming %}for the version after {{ site.version }}{% else %}for version {{ site.version }}{% endif %}</span>
 </header>
 <div class="page">
 <nav aria-label="Pages of the guide">
@@ -23,7 +23,8 @@
 </details>
 </nav>
 <main id="text">
-{{ content }}
+{% if site.upcoming %}<p class="notice"><strong>This guide already describes the next version, which is not released yet.</strong> The mod on the Steam Workshop is version {{ site.version }}: some prices, ranks and rules differ there, and it has no settings file. Read the <a href="https://github.com/Anders-Schuyler/TOR_DawiZharr-mod/tree/v{{ site.version }}/docs">guide for version {{ site.version }}</a>, or <a href="https://github.com/Anders-Schuyler/TOR_DawiZharr-mod/blob/main/CHANGELOG.md">what is new</a>.</p>
+{% endif %}{{ content }}
 </main>
 </div>
 <footer>A free, unofficial fan mod. Warhammer, the Dawi-Zharr and related names belong to Games Workshop. Not endorsed by Games Workshop or TaleWorlds.</footer>

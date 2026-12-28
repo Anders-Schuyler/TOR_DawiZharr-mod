@@ -30,18 +30,19 @@ namespace TOR_DawiZharr
         /// goods as GearWorth does (TeefBehavior, GoldExchange 100 and ItemExchange 400). What the Forge asks in Blackshard for troops, guns,
         /// machines, daemons and promotions is a cost of its own, no exchange. Never pay out denars at this rate: a captive gives
         /// Blackshard worth five to eight times his ransom.</summary>
-        public const int Denars = 100;
+        public static int Denars => DzSettings.BlackshardDenars;
 
         /// <summary>Denars of worth in arms and armour that count as one Blackshard. Gear counts a quarter of its worth, what a town pays a
         /// leader with about 100 Trade for it (TORTradeItemPriceFactorModel; without Trade about a seventh).</summary>
-        public const int GearWorth = 4 * Denars;
+        public static int GearWorth => 4 * Denars;
 
         // Blackshard per prisoner by troop tier (0 to 7+): the stronger the captive, the more the furnaces yield.
-        private static readonly int[] YieldByTier = { 1, 1, 2, 3, 5, 7, 10, 13 };
+        private static int[] YieldByTier => DzSettings.PrisonerBlackshardByTier;
 
         // Bonus by race (Anders 2026-12-10): the Dawi of the west (TOR's dwarf race, not our own dawi_zharr race) give half
         // again as much, orcs a quarter more; rounded up.
-        private const float OrcFactor = 1.25f, DawiFactor = 1.5f;
+        private static float OrcFactor => DzSettings.PrisonerOrcFactor;
+        private static float DawiFactor => DzSettings.PrisonerDawiFactor;
         private static int _orcRace = -1, _dwarfRace = -1;
 
         public static int YieldFor(CharacterObject prisoner)

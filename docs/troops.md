@@ -90,11 +90,9 @@ Cheap bodies for the front, bought for gold or taken from your captives. In your
 
 | Troop | Tier | Fights as | Rises to | Blackshard to rise to it |
 |---|---|---|---|---|
-| Goblin Slave | 1 | foot | Goblin Chain-Slave | none |
-| Orc Slave | 1 | foot | Orc Chain-Slave | none |
+| Goblin Slave | 1 | foot | Goblin Labourer | none |
+| Orc Slave | 1 | foot | Orc Labourer | none |
 | Ogre Loader | 2 | loads guns, never fires | last of the line | none |
-| Goblin Chain-Slave | 2 | foot | Goblin Labourer | none |
-| Orc Chain-Slave | 2 | foot | Orc Labourer | none |
 | Goblin Labourer | 3 | foot | last of the line | none |
 | Orc Labourer | 3 | foot | last of the line | none |
 

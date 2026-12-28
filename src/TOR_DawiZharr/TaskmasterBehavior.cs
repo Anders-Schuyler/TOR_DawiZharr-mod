@@ -56,24 +56,27 @@ namespace TOR_DawiZharr
         // Ogre Loaders (Anders 2026-12-22): load the Dreadquake and Deathshrieker (GunSlaves.cs); gold like the thralls.
         private const string OgreId = GunLoaders.OgreId;
         private const float OgreShare = 4f;
-        private static readonly string[] GoblinLevies = { GoblinThrallId, "tor_cd_goblin_chain_slave", "tor_cd_goblin_pit_fighter" };
-        private static readonly string[] OrcLevies = { OrcThrallId, "tor_cd_orc_chain_slave", "tor_cd_orc_pit_fighter" };
+        private static readonly string[] GoblinLevies = { GoblinThrallId, "tor_cd_goblin_pit_fighter" }; // Slave, Labourer (the Chain-Slave between them was cut 2026-12-27)
+        private static readonly string[] OrcLevies = { OrcThrallId, "tor_cd_orc_pit_fighter" };
 
         // Dialogue tokens other behaviours hang their lines on.
         public const string HubChoices = "dz_forge_choices";
         public const string HubReturn = "dz_forge_hub";
+        // The Taskmaster's talk in three branches (design review 3.7, Anders 2026-12-27: "yes"; until then about 14 lines stood side by side): captives,
+        // the foundry, the Tower. Only the hunts of the slave revolt stay at the top, so that nobody misses them. After any of them he asks "What else?".
+        public const string CaptiveChoices = "dz_forge_captive_choices", FoundryChoices = "dz_forge_foundry_choices", TowerChoices = "dz_forge_tower_choices";
         private const int Priority = 300; // above TOR's and vanilla's lines, which do not know him
 
         // Prices in Blackshard.
-        private const int BlackOrcPrice = 25;
+        private static int BlackOrcPrice => DzSettings.BlackOrcBlackshard;
         private const int BlackOrcRank = 1; // Overseer (design review 2.18)
-        private const int EngineerPrice = 10;
+        private static int EngineerPrice => DzSettings.EngineerBlackshard;
         private const string KdaaiId = "tor_cd_kdaai_fireborn";
-        private const int KdaaiPrice = 100; // one a week (Stock)
+        private static int KdaaiPrice => DzSettings.KdaaiBlackshard; // one a week (Stock)
         // Thralls cost gold only, below the culture's basic recruit (Anders 2026-12-10: "shouldn't cost blackshard only
         // gold. cheaper than a basic troop recruit"): this share of what the basic troop costs the player to recruit.
-        private const float GoblinThrallShare = 0.4f;
-        private const float OrcThrallShare = 0.6f;
+        private static float GoblinThrallShare => DzSettings.GoblinThrallGoldShare;
+        private static float OrcThrallShare => DzSettings.OrcThrallGoldShare;
 
         private static int ThrallGold(string id)
         {
@@ -185,11 +188,16 @@ namespace TOR_DawiZharr
         private static bool IsThrall(CharacterObject troop) => troop.StringId == GoblinThrallId || troop.StringId == OrcThrallId || troop.StringId == OgreId;
 
         // Weekly stock per town: random in [min, max].
-        private const int BlackOrcStockMin = 5, BlackOrcStockMax = 15;
-        private const int EngineerStockMin = 2, EngineerStockMax = 4;
-        private const int GoblinThrallStockMin = 10, GoblinThrallStockMax = 25;
-        private const int OrcThrallStockMin = 5, OrcThrallStockMax = 12;
-        private const int OgreStockMin = 2, OgreStockMax = 4;
+        private static int BlackOrcStockMin => DzSettings.BlackOrcStockMin;
+        private static int BlackOrcStockMax => DzSettings.BlackOrcStockMax;
+        private static int EngineerStockMin => DzSettings.EngineerStockMin;
+        private static int EngineerStockMax => DzSettings.EngineerStockMax;
+        private static int GoblinThrallStockMin => DzSettings.GoblinThrallStockMin;
+        private static int GoblinThrallStockMax => DzSettings.GoblinThrallStockMax;
+        private static int OrcThrallStockMin => DzSettings.OrcThrallStockMin;
+        private static int OrcThrallStockMax => DzSettings.OrcThrallStockMax;
+        private static int OgreStockMin => DzSettings.OgreStockMin;
+        private static int OgreStockMax => DzSettings.OgreStockMax;
 
         // Saving Dictionary<string, int> and <string, string> relies on TOR_Core registering those container types
         // (TOR_Core SaveGameSystem/SaveableTypeDefiners.cs); vanilla does not.
@@ -355,8 +363,24 @@ namespace TOR_DawiZharr
                 "{=dz_forge_hub}What else?",
                 IsTaskmasterTalking, null, Priority, null);
 
+            // the three branches
+            starter.AddPlayerLine("dz_forge_to_captives", HubChoices, "dz_forge_captives",
+                "{=dz_forge_to_captives}I have captives and slaves.", null, null, Priority, null, null);
+            starter.AddDialogLine("dz_forge_captives", "dz_forge_captives", CaptiveChoices,
+                "{=dz_forge_captives}The furnace or the chain. Which is it to be?", null, null, Priority, null);
+            starter.AddPlayerLine("dz_forge_to_foundry", HubChoices, "dz_forge_foundry",
+                "{=dz_forge_to_foundry}I have business with the foundry.", null, null, Priority - 1, null, null);
+            starter.AddDialogLine("dz_forge_foundry", "dz_forge_foundry", FoundryChoices,
+                "{=dz_forge_foundry}Thralls, arms and engines go out; scrap comes in. Name it.", null, null, Priority, null);
+            starter.AddPlayerLine("dz_forge_to_tower", HubChoices, "dz_forge_tower",
+                "{=dz_forge_to_tower}I would speak of the Tower.", null, null, Priority - 2, null, null);
+            starter.AddDialogLine("dz_forge_tower", "dz_forge_tower", TowerChoices,
+                "{=dz_forge_tower}The Tower sees you from here as well as from Zharr-Naggrund. Ask.", null, null, Priority, null);
+            foreach (var branch in new[] { CaptiveChoices, FoundryChoices, TowerChoices })
+                starter.AddPlayerLine("dz_forge_back_" + branch, branch, HubReturn, "{=dz_forge_back}Something else.", null, null, Priority - 10, null, null);
+
             // prisoners for Blackshard
-            starter.AddPlayerLine("dz_forge_prisoners", HubChoices, "dz_forge_prisoners_open",
+            starter.AddPlayerLine("dz_forge_prisoners", CaptiveChoices, "dz_forge_prisoners_open",
                 "{=dz_forge_prisoners2}I bring captives and slaves for the furnaces.",
                 null, null, Priority, HasPrisoners, null);
             starter.AddDialogLine("dz_forge_prisoners_open", "dz_forge_prisoners_open", HubReturn,
@@ -364,7 +388,7 @@ namespace TOR_DawiZharr
                 null, OpenTradeScreen, Priority, null);
 
             // armour melted for Blackshard (2026-12-10, Smelter.cs)
-            starter.AddPlayerLine("dz_forge_smelt", HubChoices, "dz_forge_smelt_open",
+            starter.AddPlayerLine("dz_forge_smelt", FoundryChoices, "dz_forge_smelt_open",
                 "{=dz_forge_smelt}I have armour for the furnaces.",
                 null, null, Priority, Smelter.HasMetalArmour, null);
             starter.AddDialogLine("dz_forge_smelt_open", "dz_forge_smelt_open", HubReturn,
@@ -372,7 +396,7 @@ namespace TOR_DawiZharr
                 null, Smelter.Open, Priority, null);
 
             // greenskin prisoners into slave levies (2026-12-10)
-            starter.AddPlayerLine("dz_forge_chain", HubChoices, "dz_forge_chain_open",
+            starter.AddPlayerLine("dz_forge_chain", CaptiveChoices, "dz_forge_chain_open",
                 "{=dz_forge_chain}I have greenskin captives. Put them in chains for me.",
                 null, null, Priority, HasGreenskinPrisoners, null);
             starter.AddDialogLine("dz_forge_chain_open", "dz_forge_chain_open", HubReturn,
@@ -380,7 +404,7 @@ namespace TOR_DawiZharr
                 null, OpenChainScreen, Priority, null);
 
             // every unit the Forge sells: Black Orcs, Engineer Novices, slaves, loaders, the K'daai and the week's machine
-            starter.AddPlayerLine("dz_forge_muster", HubChoices, "dz_forge_muster_open",
+            starter.AddPlayerLine("dz_forge_muster", FoundryChoices, "dz_forge_muster_open",
                 "{=dz_forge_muster}Show me who you can muster.",
                 null, null, Priority, HasMusterStock, null);
             starter.AddDialogLine("dz_forge_muster_open", "dz_forge_muster_open", "dz_forge_muster_daemons",
@@ -391,7 +415,7 @@ namespace TOR_DawiZharr
                 SetShardText, OpenRecruitScreen, Priority, null);
 
             // arms, armour and the great guns (OurGuns.All) for gold and Blackshard, by Standing (ForgeShop)
-            starter.AddPlayerLine("dz_forge_shop", HubChoices, "dz_forge_shop_open",
+            starter.AddPlayerLine("dz_forge_shop", FoundryChoices, "dz_forge_shop_open",
                 "{=dz_forge_shop2}Show me the Forge's arms, armour and engines.", null, null, Priority, ForgeShop.HasStock, null);
             starter.AddDialogLine("dz_forge_shop_open", "dz_forge_shop_open", "dz_forge_shop_guns",
                 "{=dz_forge_shop_open2}Gold for the smiths, Blackshard for the furnaces. What the Tower lets you see, you may buy.",
@@ -401,13 +425,13 @@ namespace TOR_DawiZharr
                 SetGunsText, () => ForgeShop.Open(Hero.OneToOneConversationHero?.CurrentSettlement ?? Settlement.CurrentSettlement), Priority, null);
 
             // how Standing works
-            starter.AddPlayerLine("dz_forge_standing", HubChoices, "dz_forge_standing_1",
+            starter.AddPlayerLine("dz_forge_standing", TowerChoices, "dz_forge_standing_1",
                 "{=dz_forge_standing}How does one earn the Tower's trust?", null, null, Priority - 1, null, null);
             starter.AddDialogLine("dz_forge_standing_1", "dz_forge_standing_1", "dz_forge_standing_2",
                 "{=dz_forge_standing_1h}By deeds. Overseers may buy Black Orcs, the Magma Cannon and the Forge's better arms, Taskmasters the Deathshrieker and the Infernal Guard's arms and armour, and a Hellforge Castellan the Dreadquake Mortar, the greatest gun we have, and the finest work of the Forge.",
                 null, null, Priority, null);
             starter.AddDialogLine("dz_forge_standing_2", "dz_forge_standing_2", HubReturn,
-                "{=dz_forge_standing_2}Above them stand those who meet the Tower's Edicts. A Despot of Zharr may buy the arms and armour made for the clan leaders themselves.{DZ_MACHINE} Your standing: {DZ_STANDING}. {DZ_NEXT}",
+                "{=dz_forge_standing_2c}Above them stand those who meet the Tower's Edicts.{DZ_MACHINE} A Hand of the Tower may buy the arms and armour made for the clan leaders themselves. Your standing: {DZ_STANDING}. {DZ_NEXT}",
                 SetStandingText, null, Priority, null);
 
             starter.AddPlayerLine("dz_forge_bye", HubChoices, "dz_forge_close",
@@ -650,12 +674,13 @@ namespace TOR_DawiZharr
             InformationManager.DisplayMessage(new InformationMessage(
                 new TextObject("{=dz_taskmaster_traded3}The Taskmaster takes them to the pens. You receive {SHARDS} Blackshard and {GOLD} denars.")
                     .SetTextVariable("SHARDS", shards).SetTextVariable("GOLD", gold).ToString()));
-            // both count as the town's labour (its prisoner prosperity bonus); slaves only from Chain-Slave up (review
+            // both count as the town's labour (its prisoner prosperity bonus); Labourers only, not first-tier slaves (review
             // 2026-12-10: first-tier slaves bought here and handed straight back held the bonus at its cap for
             // about 150 denars a week; the Muster sells first-tier slaves only)
             int labour = handedOver.TotalRegulars + slaves.GetTroopRoster().Where(e => e.Character.Tier > 1).Sum(e => e.Number);
             if (labour > 0) PrisonerTitheBehavior.Record(Settlement.CurrentSettlement, labour, true);
             EdictsBehavior.Count(EdictKind.SlaveLevy, handedOver.TotalRegulars); // lords count for nothing (Edicts)
+            EdictsBehavior.Count(EdictKind.MineQuota, slaves.TotalManCount);     // slaves handed back go down the town's mines (until 2026-12-27 a mine gang of the player's own)
             // free slaves only for prisoners: slaves handed back give none, or the two would feed each other
             var given = GiveSlaves(shards);
             ShowReward(new TextObject("{=dz_forge_reward_prisoners}The Taskmaster takes them to the pens"), shards, gold, given);
@@ -666,13 +691,13 @@ namespace TOR_DawiZharr
         // ---------- greenskin prisoners into slave levies, on the party screen (2026-12-10)
 
         /// <summary>The slave levy a greenskin prisoner becomes: goblins and hobgoblins the goblin line, orcs the
-        /// orc line; prisoner tier 1-2 a Slave, 3-4 a Chain-Slave, 5 and up a Labourer. Null if not a greenskin.</summary>
+        /// orc line; prisoner tier 1 to 3 a Slave, 4 and up a Labourer (until 2026-12-27: 1-2 a Slave, 3-4 a Chain-Slave, 5 and up a Labourer). Null if not a greenskin.</summary>
         private static CharacterObject LevyFor(CharacterObject prisoner)
         {
             if (prisoner == null || prisoner.IsHero || !TOR_DawiZharr.Careers.Greenskins.Is(prisoner)) return null;
             var line = prisoner.Race == FaceGen.GetRaceOrDefault("orc") ? OrcLevies : GoblinLevies;
             if (System.Array.IndexOf(line, prisoner.StringId) >= 0) return prisoner; // already one of ours
-            var rank = prisoner.Tier <= 2 ? 0 : prisoner.Tier <= 4 ? 1 : 2;
+            var rank = prisoner.Tier <= 3 ? 0 : 1;
             return Troop(line[rank]);
         }
 
@@ -869,13 +894,17 @@ namespace TOR_DawiZharr
             if (left.GetTroopRoster().Any(e => e.WoundedNumber > 0))
                 return new Tuple<bool, TextObject>(false, new TextObject("{=dz_forge_muster_nowounded}The Forge takes no wounded. Keep your own where they are."));
             bool machines = MachinesBought(stock, left) > 0, kdaai = stock.Keys.Any(t => t.StringId == KdaaiId && Bought(stock, left, t) > 0);
-            if (machines || kdaai)
+            // Room for every troop taken (backlog v0.7 row 4, 2026-12-27; until then only for a K'daai or a machine). A party already over its
+            // limit that takes nothing is let through: promotions on this screen change no numbers.
+            if (stock.Keys.Any(t => Bought(stock, left, t) > 0))
             {
                 // "party" is the player's own roster with what he chose already in it, so a K'daai has lowered its limit by his weight (KdaaiCampaign.cs)
                 int over = party.TotalManCount - MobileParty.MainParty.Party.PartySizeLimit;
                 var why = (machines ? MachineCampaignBehavior.NoPlace(MachineCampaignBehavior.Machines(party)) : null)
                     ?? (over <= 0 ? null : kdaai ? new TextObject("{=dz_forge_kdaai_full}A K'daai takes the room of {PLACES}. Your party is {OVER} over its limit with what you chose.")
-                        .SetTextVariable("PLACES", KdaaiCampaign.Places).SetTextVariable("OVER", over) : MachineCampaignBehavior.Text("dz_machine_party_full"));
+                        .SetTextVariable("PLACES", KdaaiCampaign.Places).SetTextVariable("OVER", over)
+                    : machines ? MachineCampaignBehavior.Text("dz_machine_party_full")
+                    : new TextObject("{=dz_forge_muster_full2}Your party is {OVER} over its limit with what you chose. Leave some with the Forge; a slave takes half a place.").SetTextVariable("OVER", over));
                 if (why != null) return new Tuple<bool, TextObject>(false, why);
             }
             var cost = Cost(stock, left);
@@ -898,7 +927,7 @@ namespace TOR_DawiZharr
         {
             var cost = Cost(stock, left);
             var gold = GoldCost(stock, left);
-            if (cost <= 0 && gold <= 0) return true;
+            if (!stock.Keys.Any(t => Bought(stock, left, t) > 0)) return true; // by what was taken, not by its price: a setting can make it free (review 2026-12-27)
             int engines = Math.Min(cost, MachinesBought(stock, left) * EdictsBehavior.Markup(MachineCampaignBehavior.PriceShards));
             if (engines > 0) Blackshard.Add(Hero.MainHero, -engines, LedgerBehavior.ToGuns);
             if (cost > engines) Blackshard.Add(Hero.MainHero, engines - cost, LedgerBehavior.ToPens);

@@ -37,7 +37,10 @@ namespace TOR_DawiZharr
     ///   that is silent itself;
     /// - when no gun yields a man, an engineer who stands idle elsewhere in an AI lord's army is called to the crew (IdleMan): once the last
     ///   gun is down, TOR's gun tactic ends and moves every engineer not at a gun to the archers, whom no gun may call;
-    /// - the player is never sent from a place.
+    /// - the player is never sent from a place;
+    /// - a place that stays empty for OwnMen seconds while the crew formation has idle engineers is filled from there (Anders 2026-12-28:
+    ///   "engineers are not moving to the dreadquake"). The game sends no one before it has scored every man of that formation
+    ///   (DetachmentData.IsPrecalculated); in two battles that took 51 s and more than two and a half minutes. The log says what it saw.
     /// Nothing here is patched: the class has static ActionIndexCache fields (CLAUDE.md), so its timer is read in battle only.
     /// </summary>
     internal sealed class CrewStrengthMissionLogic : MissionLogic
@@ -47,6 +50,9 @@ namespace TOR_DawiZharr
         private const float GiveUp = 30f;
         private const float CallRange = 80f;    // an idle engineer farther from the gun is left where he is, as in GunSlaves.cs
         private const float Overrun = 15f;      // no one is called to a gun with enemies this near
+        private const float OwnMen = 4f;        // the game's own choice comes within two
+        private const float OwnMenNext = 1f;    // then one man a second
+        private const float Unserved = 10f;
         private const int TorCrew = 2;          // gunner and loader
         private static readonly string[] TorTags = { "Pilot", "Wait", "ammoload", "ammopickup" };
 
@@ -61,6 +67,7 @@ namespace TOR_DawiZharr
             public bool IsThin;      // gunner and loader are there, but fewer men than the least crew
             public float Thin;       // seconds of it with an open place no one is walking to
             public float SinceCall;  // seconds of these since a man was last let go for it
+            public float Empty;      // seconds with a place open that an idle man of the crew formation could take
             public int Told = -1;    // the crew last told to the player: its men and their work
         }
 
@@ -72,6 +79,7 @@ namespace TOR_DawiZharr
         private bool _timerSought;
         private float _sinceScan = ScanInterval;
         private bool _failed;
+        private int _ownSent;
 
         public override void OnMissionTick(float dt)
         {
@@ -93,6 +101,7 @@ namespace TOR_DawiZharr
                     SlowReload(gun, dt);
                 }
                 if (!scan) return;
+                foreach (var gun in _guns) SendOwn(gun, _sinceScan);
                 _sinceScan = 0f;
                 foreach (var gun in _guns) CallHelp(gun);
                 foreach (var gun in _guns) OpenOrClose(gun);
@@ -234,6 +243,60 @@ namespace TOR_DawiZharr
             return one != null && other != null && one.Any(f => other.Contains(f));
         }
 
+        /// <summary>The place the crew formation should fill now: gunner, then loader, then helpers.</summary>
+        private static StandingPoint EmptyPlace(Gun gun)
+        {
+            StandingPoint Free(string tag) => gun.Own.FirstOrDefault(sp => sp.GameEntity.HasTag(tag) && !sp.IsDeactivated && ManOf(sp) == null);
+            if (!gun.Gunner) return Free("Pilot");
+            if (gun.Loader) return OpenPlace(gun);
+            return gun.Weapon.State == RangedSiegeWeapon.WeaponState.LoadingAmmo ? Free("ammopickup") : Free("Wait");
+        }
+
+        private void SendOwn(Gun gun, float dt)
+        {
+            var crew = gun.Weapon.UserFormations?.FirstOrDefault();
+            var place = EmptyPlace(gun);
+            gun.Empty = place == null ? 0f : gun.Empty + dt;
+            if (crew == null)
+            {
+                if (gun.Empty > Unserved && _logged.Add(gun.Spec.Name + " unserved")) ModLog.Info("crew strength: no formation serves the " + gun.Spec.Name);
+                return;
+            }
+            if (gun.Empty < OwnMen || crew.GetReadonlyMovementOrderReference().OrderEnum == MovementOrder.MovementOrderEnum.Retreat) return;
+            gun.Empty = OwnMen - OwnMenNext;
+            var at = gun.Weapon.GameEntity.GlobalPosition;
+            if (Mission.GetNearbyEnemyAgentCount(crew.Team, at.AsVec2, Overrun) > 0) return;
+            var engineers = crew.Arrangement.GetAllUnits().OfType<Agent>().Where(a => a.HasAttribute(DawiZharrArtilleryBehavior.CrewAttribute)).ToList();
+            var man = engineers
+                .Where(a => !a.IsHero && a.CanBeAssignedForScriptedMovement() && CanHelp(a, gun) && !place.IsDisabledForAgent(a)
+                    && a.Position.DistanceSquared(at) < CallRange * CallRange)
+                .OrderByDescending(Weight).ThenBy(a => a.Position.DistanceSquared(at)).FirstOrDefault();
+            if (_logged.Add(gun.Spec.Name + " own" + (man == null)))
+                ModLog.Info("crew strength: the game sent no one to the " + gun.Spec.Name + "; " + (man == null ? "no idle man to send either" : "a man of its crew formation sent")
+                    + " (" + crew.FormationIndex + ", " + crew.CountOfUnits + " men, " + engineers.Count + " gun crew in the ranks, " + Scored(gun, crew) + ")");
+            if (man == null) return;
+            gun.Weapon.AddAgentAtSlotIndex(man, gun.Weapon.StandingPoints.IndexOf(place));
+            gun.SinceCall = 0f;
+            _ownSent++;
+        }
+
+        /// <summary>For the log: how many men the game has scored for this gun, and how many it waits for before it sends anyone.</summary>
+        private static string Scored(Gun gun, Formation crew)
+        {
+            try
+            {
+                var all = (System.Collections.IDictionary)AccessTools.Field(typeof(DetachmentManager), "_detachmentDataDictionary").GetValue(crew.Team.DetachmentManager);
+                var data = all[gun.Weapon];
+                if (data == null) return "not known to the game as a place for them";
+                var scores = (System.Collections.ICollection)AccessTools.Field(data.GetType(), "agentScores").GetValue(data);
+                return scores.Count + " scored of " + AccessTools.Property(data.GetType(), "AgentCount").GetValue(data);
+            }
+            catch (Exception e)
+            {
+                return "scores not read: " + e.Message;
+            }
+        }
+
         private void CallHelp(Gun gun)
         {
             if (gun.IsThin)
@@ -336,6 +399,7 @@ namespace TOR_DawiZharr
 
         protected override void OnEndMission()
         {
+            if (_ownSent > 0) ModLog.Info("crew strength: " + _ownSent + " men sent to guns the game left waiting");
             _guns.Clear();
             _seen.Clear();
         }

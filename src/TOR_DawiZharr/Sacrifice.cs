@@ -34,10 +34,15 @@ namespace TOR_DawiZharr
     public class SacrificeBehavior : CampaignBehaviorBase
     {
         public const string HashutId = "cult_of_hashut";
-        public const int WorthPerDevotion = 10, WeeklyDevotion = 10, XpPerWorth = 2;
-        public const int BlessingWorth = 50, LongerWorth = 100, LongestWorth = 200;
+        public const int WorthPerDevotion = 10, XpPerWorth = 2;
+        public static int WeeklyDevotion => DzSettings.SacrificeWeeklyDevotion;
+        public static int BlessingWorth => DzSettings.SacrificeWorthForBlessing;
+        public static int LongerWorth => DzSettings.SacrificeWorthForLongerBlessing;
+        public static int LongestWorth => DzSettings.SacrificeWorthForLongestBlessing;
         public const int ShortDays = 7, LongerDays = 14, LongestDays = 21;
-        public const float HungerFactor = 1.25f, BargainFactor = 0.8f, FireWinds = 1f;
+        public static float HungerFactor => DzSettings.HashutsHungerYieldFactor;
+        public static float BargainFactor => DzSettings.BullsBargainPriceFactor;
+        public static float FireWinds => DzSettings.FireInTheVeinsWinds;
         private const string AltarName = "{=dz_altar_name}Hashut's altar";
 
         public enum Blessing { None = 0, Hunger = 1, Bargain = 2, Fire = 3 }

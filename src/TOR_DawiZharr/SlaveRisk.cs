@@ -29,9 +29,11 @@ namespace TOR_DawiZharr
     /// </summary>
     internal sealed class SlaveRiskBehavior : CampaignBehaviorBase
     {
-        public const int HeldPerSoldier = 2, HeldPerOverseer = 5;
+        public static int HeldPerSoldier => DzSettings.TownSlavesHeldPerSoldier;
+        public static int HeldPerOverseer => DzSettings.TownSlavesHeldPerOverseer;
         public const float RestlessPerLoyalty = 50f, MaxLoyaltyLoss = 3f;
-        public const float RestlessPerChancePoint = 8f, MaxChance = 0.30f;
+        public const float RestlessPerChancePoint = 8f;
+        public static float MaxChance => DzSettings.TownRisingMaxChance;
         public const float RestlessPerDeath = 8f, MaxGarrisonLoss = 1f / 3f;
         public const float TallyLost = 0.25f, RestlessPerProsperity = 4f, SecurityLost = 10f, LoyaltyLost = 5f;
 

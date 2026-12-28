@@ -28,19 +28,19 @@ namespace TOR_DawiZharr
         public static readonly GunSpec Magma = new()
         {
             Name = "Magma Cannon", ItemId = "tor_cd_artillery_cannon_001", Ability = "DZCannonSpawner",
-            MinCrew = 2, Places = 1, Shards = 120, Gold = 25000, Rank = 1,
+            MinCrew = 2, Places = 1, Shards = DzSettings.MagmaCannonBlackshard, Gold = DzSettings.MagmaCannonDenars, Rank = 1,
         };
 
         public static readonly GunSpec Deathshrieker = new()
         {
             Name = "Deathshrieker Rocket Launcher", ItemId = "tor_cd_artillery_deathshrieker_001", Ability = "DZDeathshriekerSpawner",
-            MinCrew = 2, Places = 1, Shards = 140, Gold = 40000, Rank = 2,
+            MinCrew = 2, Places = 1, Shards = DzSettings.DeathshriekerBlackshard, Gold = DzSettings.DeathshriekerDenars, Rank = 2,
         };
 
         public static readonly GunSpec Dreadquake = new()
         {
             Name = "Dreadquake Mortar", ItemId = "tor_cd_artillery_mortar_001", Ability = "DZDreadquakeMortarSpawner",
-            MinCrew = 3, Places = 2, Shards = 160, Gold = 50000, Rank = 3,
+            MinCrew = 3, Places = 2, Shards = DzSettings.DreadquakeBlackshard, Gold = DzSettings.DreadquakeDenars, Rank = 3,
         };
 
         /// <summary>Tiers 1, 2 and 3 (Anders 2026-12-23). Below the three, which must exist first.</summary>

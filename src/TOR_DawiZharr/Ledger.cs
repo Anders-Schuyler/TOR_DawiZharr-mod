@@ -81,7 +81,7 @@ namespace TOR_DawiZharr
         {
             try
             {
-                starter.AddPlayerLine("dz_ledger_ask", TaskmasterBehavior.HubChoices, "dz_ledger_shown",
+                starter.AddPlayerLine("dz_ledger_ask", TaskmasterBehavior.TowerChoices, "dz_ledger_shown",
                     "{=dz_ledger_ask}Show me Hashut's Ledger.", TaskmasterBehavior.IsTaskmasterTalkingNow, Show, 296, null, null);
                 starter.AddDialogLine("dz_ledger_shown", "dz_ledger_shown", TaskmasterBehavior.HubReturn,
                     "{=dz_ledger_shown}He turns the great book toward you. Every chain, every shard and every debt to the Tower is written there, in a hand too neat for the things it records.",
@@ -119,15 +119,14 @@ namespace TOR_DawiZharr
             Line(T("dz_ledger_captives_in", "CAPTIVES TAKEN"));
             Row(T("dz_ledger_forge", "Handed to the Forge"), Get(ForgeCaptives));
             Row(T("dz_ledger_raids", "Rounded up in slave raids"), Get(RaidCaptives));
-            Row(T("dz_ledger_sold", "Slaves sold back for gold"), Get(SlavesSold));
+            Row(T("dz_ledger_sold", "Slaves handed back for the mines"), Get(SlavesSold));
             if (Get(ForgeCaptives) + Get(RaidCaptives) + Get(SlavesSold) == 0) Line("    " + T("dz_ledger_none", "Nothing yet."));
             Line("");
             Line(T("dz_ledger_captives_out", "CAPTIVES SPENT"));
-            Row(T("dz_ledger_mines", "Sent down the mines"), Get(MineSlaves));
             Row(T("dz_ledger_altar", "Burned on Hashut's altar"), Get(AltarCaptives));
             Row(T("dz_ledger_escaped", "Slaves who ran"), Get(Escaped));
             Row(T("dz_ledger_orcs_escaped", "Black Orcs who ran"), Get(BlackOrcsEscaped));
-            if (Get(MineSlaves) + Get(AltarCaptives) + Get(Escaped) + Get(BlackOrcsEscaped) == 0) Line("    " + T("dz_ledger_none", "Nothing yet."));
+            if (Get(AltarCaptives) + Get(Escaped) + Get(BlackOrcsEscaped) == 0) Line("    " + T("dz_ledger_none", "Nothing yet."));
             Line("");
 
             Line(T("dz_ledger_shards", "BLACKSHARD") + " (" + T("dz_ledger_balance", "in hand") + ": " + Blackshard.Balance(Hero.MainHero) + ")");
@@ -138,7 +137,7 @@ namespace TOR_DawiZharr
                 (FromGift, T("dz_ledger_src_gift", "the Tower's Gift")), (FromStart, T("dz_ledger_src_start", "your first shards")),
                 (ToPens, T("dz_ledger_src_muster", "the Forge Muster")), (ToGuns, T("dz_ledger_src_guns", "war machines")),
                 (ToShop, T("dz_ledger_src_shop", "the Forge's shop")), (ToDaemons, T("dz_ledger_src_daemons", "Daemonbinding")),
-                (ToTower, T("dz_ledger_src_tower", "the Tower (tithes, tribute, Overseer)")), (ToPromotions, T("dz_ledger_src_promotions", "promotions")),
+                (ToTower, T("dz_ledger_src_tower", "the Tower (tithes, Overseer)")), (ToPromotions, T("dz_ledger_src_promotions", "promotions")),
                 (ToDaemonsmith, T("dz_ledger_src_daemonsmith", "the Daemonsmiths' teaching")),
                 ("other", T("dz_ledger_src_other", "other")),
             };
@@ -159,8 +158,6 @@ namespace TOR_DawiZharr
             Line("");
 
             Line(T("dz_ledger_now", "NOW"));
-            float gang = SlaveMinesBehavior.Gang();
-            if (gang >= 0.5f) Line("    " + new TextObject("{=dz_ledger_gang}About {N} slaves still dig in your mines.").SetTextVariable("N", (int)Math.Round(gang)));
             var town = Settlement.CurrentSettlement;
             float labour = PrisonerTitheBehavior.Bonus(town);
             if (town != null && labour > 0f)

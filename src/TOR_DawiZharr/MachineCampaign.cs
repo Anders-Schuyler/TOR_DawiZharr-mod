@@ -48,7 +48,8 @@ namespace TOR_DawiZharr
     internal sealed class MachineCampaignBehavior : CampaignBehaviorBase
     {
         // Price: the gold is Anders's (2026-12-24, raised from 15000), the Blackshard Claude's proposal: a Dreadquake Mortar is 160 Blackshard, with its crew about 220.
-        internal const int PriceShards = 300, PriceGold = 150000;
+        internal static int PriceShards => DzSettings.MachineBlackshard;
+        internal static int PriceGold => DzSettings.MachineDenars;
         internal const int PlayerRank = 4;    // Despot of Zharr, to buy one
         internal const int HellboundRank = 5; // Hand of the Tower, to have one made Hellbound (HellboundByRank)
 
@@ -63,7 +64,8 @@ namespace TOR_DawiZharr
         internal static readonly string[] Sold = { IronDaemonMissionLogic.IronDaemonTroop, IronDaemonMissionLogic.DaemonsTongueTroop };
         internal static readonly string[] Ids = { IronDaemonMissionLogic.IronDaemonTroop, IronDaemonMissionLogic.DaemonsTongueTroop,
             IronDaemonMissionLogic.HellboundTroop, IronDaemonMissionLogic.HellboundTongueTroop };
-        internal const int HellboundGold = 50000, LordHellboundGold = 40000;
+        internal const int LordHellboundGold = 40000;
+        internal static int HellboundGold => DzSettings.HellboundDenars;
 
         /// <summary>A promoted machine is the one that was bought: both count as one (_owned).</summary>
         private static string Line(string id) => id == IronDaemonMissionLogic.HellboundTroop ? IronDaemonMissionLogic.IronDaemonTroop
@@ -702,7 +704,7 @@ namespace TOR_DawiZharr
     [HarmonyPatch(typeof(TORPartyMoraleModel), nameof(TORPartyMoraleModel.GetEffectivePartyMorale))]
     internal static class UnpaidMachines
     {
-        private const float Penalty = -20f;
+        private static float Penalty => DzSettings.UnpaidMachineMorale;
 
         private static void Postfix(MobileParty mobileParty, ref ExplainedNumber __result)
         {

@@ -223,5 +223,45 @@ namespace TOR_DawiZharr
                 __result = Game.Current?.ObjectManager.GetObject<BasicCharacterObject>(DefaultTroop) ?? __result;
             }
         }
+
+        /// <summary>
+        /// No more steam engines on a side than DzSettings.CustomBattleSteamEngines (Anders 2026-12-27: "yes add a cap"; 61 were fielded once, a
+        /// whole cavalry share of a large army). In a campaign the places for war machines limit them at the Forge; a custom battle has no Forge,
+        /// so the army is cut as it is put together: each side's machines are counted as they are added, and those past the cap are left out
+        /// (the army is that much smaller). The player is told once a battle.
+        /// </summary>
+        [HarmonyPatch(typeof(TaleWorlds.MountAndBlade.CustomBattleCombatant), nameof(TaleWorlds.MountAndBlade.CustomBattleCombatant.AddCharacter))]
+        internal static class MachineCap
+        {
+            private sealed class Count { public int Machines; public bool Told; }
+            private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TaleWorlds.MountAndBlade.CustomBattleCombatant, Count> Counts = new();
+
+            private static bool Prefix(TaleWorlds.MountAndBlade.CustomBattleCombatant __instance, BasicCharacterObject characterObject, ref int number)
+            {
+                try
+                {
+                    if (!IronDaemonMissionLogic.IsMachineTroop(characterObject) || number <= 0) return true;
+                    var count = Counts.GetOrCreateValue(__instance);
+                    int room = System.Math.Max(0, DzSettings.CustomBattleSteamEngines - count.Machines);
+                    if (number > room)
+                    {
+                        ModLog.Info("custom battle: " + number + " " + characterObject.StringId + " asked for, " + room + " let in (at most " + DzSettings.CustomBattleSteamEngines + " steam engines a side)");
+                        if (!count.Told)
+                            TaleWorlds.Library.InformationManager.DisplayMessage(new TaleWorlds.Library.InformationMessage(
+                                new TaleWorlds.Localization.TextObject("{=dz_custom_machine_cap}No more than {CAP} steam engines take the field on a side; the rest stay in the yards.")
+                                    .SetTextVariable("CAP", DzSettings.CustomBattleSteamEngines).ToString()));
+                        count.Told = true;
+                        number = room;
+                    }
+                    count.Machines += number;
+                    return number > 0;
+                }
+                catch (System.Exception e)
+                {
+                    ModLog.Error("custom battle, steam engine cap: " + e.Message);
+                    return true;
+                }
+            }
+        }
     }
 }

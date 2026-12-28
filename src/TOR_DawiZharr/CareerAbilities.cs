@@ -295,7 +295,7 @@ namespace TOR_DawiZharr.Careers
     /// Killing Fire (Daemonsmith, Anders 2026-12-01; replaced Bind a Daemon): for the ability's duration, every tick
     /// (1 s) fire burns enemies within 6 paces of the caster. Damage per pulse is 10 plus 5 per point of the caster's
     /// Winds of Magic regeneration (TORAbilityModel.GetWindsRechargeRate: 1 at the start, more with Spellcraft and
-    /// career passives; Dawi-Zharr ignore armour weight, CultureGaps.ArmourNoBurden), +-20% (2026-12-24; was 10 times
+    /// career passives; less under armour that is not Blackshard iron, BlackshardIron.cs), +-20% (2026-12-24; was 10 times
     /// the regeneration, 79 late with Ziggurat). TOR's spell damage path
     /// (TORMissionHelper.DamageAgents) adds the caster's fire and spell damage bonuses. A script because the ability
     /// targets Self, so its effect only ever sees the caster (see DaemonicOverchargeScript).

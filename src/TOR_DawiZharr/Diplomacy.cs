@@ -48,6 +48,21 @@ namespace TOR_DawiZharr
     }
 
     /// <summary>
+    /// Once the third hunt of the slave revolt is handed in, the Dawi Zharr realm and the Red Eye tribe do not go to war again
+    /// (SlaveRevoltBehavior.BreakRedEye): TOR's score for declaring that war is pushed far below any vote. Parameters by position, so a rename in
+    /// TOR does not break the patch. The player, in his own kingdom, decides for himself as before.
+    /// </summary>
+    [PatchAtGameStart]
+    [HarmonyPatch(typeof(TOR_Core.Models.TORDiplomacyModel), nameof(TOR_Core.Models.TORDiplomacyModel.GetScoreOfDeclaringWar))]
+    internal static class RedEyePeace
+    {
+        private static void Postfix(IFaction __0, IFaction __1, ref float __result)
+        {
+            if (SlaveRevoltBehavior.IsRedEyeAndRealm(__0, __1) && SlaveRevoltBehavior.RedEyeBroken()) __result = Math.Min(__result, -1000000f);
+        }
+    }
+
+    /// <summary>
     /// Who may join whose battles (Anders 2026-12-06: "dawi-zharr should be able to help chaos & beastmen factions").
     /// TOR's TORReinforcementRestrictionModel lets each listed culture help only its friends (Chaos helps Chaos, the
     /// Dawi help the Empire and Bretonnia) and lets any culture it does not list join anyone, both ways. The

@@ -29,8 +29,8 @@ namespace TOR_DawiZharr
 
         public static readonly string[] SlaveIds =
         {
-            "tor_cd_goblin_thrall", "tor_cd_goblin_chain_slave", "tor_cd_goblin_pit_fighter",
-            "tor_cd_orc_thrall", "tor_cd_orc_chain_slave", "tor_cd_orc_pit_fighter",
+            "tor_cd_goblin_thrall", "tor_cd_goblin_pit_fighter",
+            "tor_cd_orc_thrall", "tor_cd_orc_pit_fighter",
         };
 
         public static bool IsSlave(CharacterObject character) => character != null && SlaveIds.Contains(character.StringId);

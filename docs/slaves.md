@@ -14,19 +14,14 @@ Everything the Dawi Zharr build rests on slaves. They fill the mines, the altars
 
 | Choice | What you get |
 |---|---|
-| Hand captives to the Forge | Blackshard at once, and labour for the town. For slaves already in your ranks it pays only a few denars |
-| Send slaves down the mines | a little Blackshard every week, until they die |
+| Hand captives to the Forge | Blackshard at once, and labour for the town. Slaves from your ranks bring only a few denars there, and go down its mines |
 | Burn them on Hashut's altar | devotion, and a [blessing](hashut.md#the-altar) |
 | Put them in chains | slaves in your ranks |
 | Feed them to a daemon | [bound gear](hashut.md#binding-daemons) |
 
-### The mines
-
-Tell the Taskmaster to **put your slaves to work in the mines**. All the slaves in your party go. Each worker digs about 0.35 Blackshard a week and one in five dies every week, so a worker brings about 1.75 in his life. Fresh slaves of the first tier are poor diggers: a goblin counts as a quarter of a worker, an orc as half. Captives bring more at the Forge, so send only slaves you have no other use for.
-
 ### Labour for a town
 
-Every captive sold or handed over in a Dawi Zharr town or castle works for it. Each 10 give 1% more, up to 30% with 300: faster building, more prosperity and richer villages. It wears off slowly as they die.
+Every captive sold or handed over in a Dawi Zharr town or castle works for it, and so does every Labourer you hand back (a slave of the first tier does not count). Each 10 give 1% more, up to 30% with 300: faster building, more prosperity and richer villages. It wears off slowly as they die.
 
 At the anvil, every prisoner in your party makes smithing 1% less tiring, up to 50%.
 
@@ -54,6 +49,7 @@ The Red Eye greenskins in the pens have risen, and the Taskmaster needs someone 
 - **No one fights them for you.** Meanwhile the villages near a roaming band shrink, and the Iron Gang stops the Hell-Forge convoys.
 - **The second and third bands bring a cannon.**
 - **Do not wait with the third.** Stragglers keep joining the camp.
+- **The third hunt ends the war with the Red Eye tribe.** When you hand it in, the tribe makes peace with the Dawi Zharr, and the two do not go to war again.
 - Report to any Taskmaster. After the first hunt you choose: 40 Blackshard for the captives, or a richer Thousand Chains and the thanks of its smith.
 
 ## Edicts of the Tower
@@ -64,7 +60,7 @@ A vassal of the Dawi Zharr whose clan is tier 2 or higher gets a demand from Zha
 |---|---|
 | Slave Levy | 20 + 10 x T captives handed to a Forge |
 | The Iron Tithe | 100 + 50 x T Blackshard |
-| Mine Quota | 10 x T slaves sent down the mines |
+| Mine Quota | 10 x T slaves from your ranks handed back to a Forge |
 | Burn the Greenskins | 3 + half of T greenskin bands beaten |
 | Take the Fortress | one named castle or town |
 | Guns to the Front | 2 or 3 battles won with one of our guns on the field; from tier 3, if you own a gun |

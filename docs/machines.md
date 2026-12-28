@@ -18,6 +18,7 @@ Two steam engines with a daemon in the boiler. Each is **one troop** in your par
 - **Price:** 300 Blackshard and 150,000 denars.
 - **Room:** it takes one of your places for war machines, one for every 50 Engineering.
 - Other lords buy from the same stock, now and then.
+- **In a custom battle** no more than 4 steam engines take the field on a side, however many you choose.
 
 ## Keeping it
 
@@ -31,6 +32,8 @@ It costs **100 denars and 10 Blackshard a day**. If you cannot pay the day, the 
 - **It stays behind when the fight is on foot:** sieges you attack in, hideouts, halls and streets.
 
 ## How to lose it
+
+**Enemy guns aim at it first.** Any cannon, mortar or rocket battery with a steam engine in range fires at it before anything else.
 
 It has 1,500 hit points and thick plates, but it can be killed.
 
