@@ -37,7 +37,7 @@ A good handover also brings you slaves, as far as the Forge has them and you hav
 | On | Blackshard |
 |---|---|
 | Promotions into the elite lines | 10 to 60 for each man, see [Troops](troops.md) |
-| Forge-Thrall, Black Orc, K'daai Fireborn | 10, 25, 100 |
+| Forge-Thrall, Black Orc, Bull Centaur, K'daai Fireborn | 10, 25, 75, 100 |
 | The Forge's arms and armour | 1 for every 400 denars of worth, besides the gold |
 | [Spells](hashut.md#the-lore-of-hashut) from the Daemonsmiths | 50, 100, 250 or 500 by level |
 | [Binding a daemon](hashut.md#binding-daemons) into your gear | 30 or 80 |

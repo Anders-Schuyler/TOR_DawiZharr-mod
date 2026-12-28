@@ -1,18 +1,18 @@
 # Settings
 
-The mod's balance numbers can be changed without a new version: prices, weekly stocks, yields, chances. There are 58 of them.
+The mod's balance numbers can be changed without a new version: prices, weekly stocks, yields, chances. There are 65 of them.
 
 ## How to change a number
 
 1. Make a text file named `TOR_DawiZharr_settings.xml` in `Documents/Mount and Blade II Bannerlord/Configs` (the folder that holds the game's own settings).
 2. Put in it only the numbers you want to change, like this:
 
-   ```xml
-   <DawiZharrSettings>
-     <Setting name="BlackOrcBlackshard" value="15" />
-     <Setting name="MachineDenars" value="100000" />
-   </DawiZharrSettings>
-   ```
+```xml
+<DawiZharrSettings>
+  <Setting name="BlackOrcBlackshard" value="15" />
+  <Setting name="MachineDenars" value="100000" />
+</DawiZharrSettings>
+```
 
 3. Start the game anew. The numbers are read once, as the game starts.
 
@@ -49,12 +49,15 @@ Good to know:
 | `BlackOrcBlackshard` | 25 | 0 to 1000 | Blackshard for one Black Orc at the Forge Muster. |
 | `EngineerBlackshard` | 10 | 0 to 1000 | Blackshard for one engineer at the Forge Muster. |
 | `KdaaiBlackshard` | 100 | 0 to 5000 | Blackshard for one K'daai Fireborn at the Forge Muster. |
+| `BullCentaurBlackshard` | 75 | 0 to 5000 | Blackshard for one Bull Centaur at the Forge Muster. |
 | `GoblinThrallGoldShare` | 0.4 | 0.05 to 3 | A goblin thrall's price in denars, as a share of what the culture's basic recruit costs you. |
 | `OrcThrallGoldShare` | 0.6 | 0.05 to 3 | An orc thrall's price in denars, as a share of what the culture's basic recruit costs you. |
 | `BlackOrcStockMin` | 5 | 0 to 200 | Black Orcs a town's Forge Muster has each week: at least. |
 | `BlackOrcStockMax` | 15 | 0 to 200 | Black Orcs a town's Forge Muster has each week: at most. |
 | `EngineerStockMin` | 2 | 0 to 200 | Engineers a week: at least. |
 | `EngineerStockMax` | 4 | 0 to 200 | Engineers a week: at most. |
+| `BullCentaurStockMin` | 5 | 0 to 200 | Bull Centaurs a week: at least. |
+| `BullCentaurStockMax` | 15 | 0 to 200 | Bull Centaurs a week: at most. |
 | `GoblinThrallStockMin` | 10 | 0 to 200 | Goblin thralls a week: at least. |
 | `GoblinThrallStockMax` | 25 | 0 to 200 | Goblin thralls a week: at most. |
 | `OrcThrallStockMin` | 5 | 0 to 200 | Orc thralls a week: at least. |
@@ -143,3 +146,12 @@ Good to know:
 | `KdaaiShieldForce` | 28 | 0 to 100 | The force a K'daai's swing needs to break through a raised shield. His blows have about 28 on average and 44 at most; other men need 70. |
 | `KdaaiPerLordParty` | 3 | 0 to 50 | The most K'daai a lord's party takes from the shrine. |
 | `KdaaiPerLegionParty` | 6 | 0 to 50 | The most K'daai a party of Drazhoath's clan takes from the shrine. |
+
+### Bull Centaurs
+
+| Setting | Default | Range | What it is |
+|---|---|---|---|
+| `BullCentaurHitPoints` | 150 | 0 to 1000 | Hit points a Bull Centaur has beyond a man of his level: he is rider and horse in one. |
+| `BullCentaurSpeedFactor` | 1.9 | 0.5 to 3 | A Bull Centaur's running speed in battle, times this (1 is a man's; at 1.9 he keeps up with cavalry). |
+| `BullCentaurCharge` | 60 | 0 to 300 | How hard a Bull Centaur at a gallop hits the men he runs down, as a horse's charge damage (horses 10 to 30, demigryphs 70). 0 stops it. |
+| `BullCentaurPerDisciplesParty` | 5 | 0 to 50 | Bull Centaurs a lord of the Disciples of Hashut fills his party up to at a Forge. |

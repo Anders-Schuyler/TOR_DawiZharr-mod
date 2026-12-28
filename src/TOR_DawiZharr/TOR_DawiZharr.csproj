@@ -12,7 +12,7 @@
     <AssemblyName>TOR_DawiZharr</AssemblyName>
     <RootNamespace>TOR_DawiZharr</RootNamespace>
     <!-- as the module's Version in SubModule.xml; no path of this PC and no commit in the DLL players get -->
-    <Version>0.6.1</Version>
+    <Version>0.7.0</Version>
     <PathMap>$(MSBuildProjectDirectory)=/TOR_DawiZharr</PathMap>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- nor in its debug file: so the same source gives the same DLL, byte for byte, in any folder -->

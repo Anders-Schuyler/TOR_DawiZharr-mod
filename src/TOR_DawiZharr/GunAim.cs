@@ -284,6 +284,30 @@ namespace TOR_DawiZharr
                 + $"{position.AsVec2.Distance(shot.Point.AsVec2):0.0} m from the point");
         }
 
+        private const int SilentLogged = 8;
+        private static readonly HashSet<string> Silent = new();   // by gun and reason, this battle
+        private static Mission _silentMission;
+
+        /// <summary>Why a manned, loaded gun leaves an enemy formation alone (2026-12-28: two guns stood a whole battle without a shot,
+        /// and the log could not say why). Once for each gun and reason.</summary>
+        private static void TellSilent(BaseFieldSiegeWeapon gun, Gunner spot)
+        {
+            if (_silentMission != Mission.Current) { _silentMission = Mission.Current; Silent.Clear(); }
+            if (Silent.Count >= SilentLogged) return;
+            var way = spot.Point - AimGuideMissionLogic.Muzzle(gun);
+            string why;
+            if (spot.Reached)
+            {
+                Angles(gun, way.AsVec2.Normalized().ToVec3(0f), out float turn, out _);
+                why = "too far aside, " + (Math.Abs(turn) * 57.3f).ToString("0") + " degrees of " + (gun.DirectionRestriction * 28.65f).ToString("0");
+            }
+            else why = "no elevation reaches it";
+            string key = (gun as ArtilleryRangedSiegeWeapon)?.DisplayName + (spot.Reached ? " aside" : " reach");
+            if (!Silent.Add(key)) return;
+            ModLog.Info("gun aim: " + (gun as ArtilleryRangedSiegeWeapon)?.DisplayName + " leaves an enemy formation alone: " + way.AsVec2.Length.ToString("0")
+                        + " m away and " + way.z.ToString("0") + " m up, " + why);
+        }
+
         // At game start: patching runs static constructors of TOR's gun classes (CLAUDE.md, MortarRecoil.cs). The virtual method TOR's gunner
         // calls, so nothing of it is built into its callers.
         [PatchAtGameStart]
@@ -321,6 +345,7 @@ namespace TOR_DawiZharr
                     var spot = new Gunner { Point = position };
                     spot.Reached = Solve(__instance, position, out spot.Shot);
                     __result = CanHit(__instance, spot);
+                    if (!__result && __instance.Target == null) TellSilent(__instance, spot);
                 }
                 catch (Exception e)
                 {

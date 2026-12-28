@@ -271,6 +271,9 @@ namespace TOR_DawiZharr
             Try(() => mission.AddMissionBehavior(new Careers.CareerKeystoneMissionLogic())); // Iron Will head start, Avatar of Hashut eruption
             Try(() => mission.AddMissionBehavior(new Careers.SorcerersCurseMissionLogic())); // Daemonsmith: each spell costs hitpoints and speed
             Try(() => mission.AddMissionBehavior(new KdaaiMissionLogic())); // K'daai Fireborn: flames
+            Try(() => mission.AddMissionBehavior(new BullCentaurLegsMissionLogic())); // Bull Centaurs: four legs, weapons in their hands
+            Try(() => mission.AddMissionBehavior(new BullCentaurTrampleMissionLogic())); // and the men they run down
+            Try(() => mission.AddMissionBehavior(new SiegeBreachMissionLogic())); // Bull Centaurs and K'daai go on through a fallen gate
             Try(() => mission.AddMissionBehavior(new FireArrowsMissionLogic())); // hobgoblin bowmen: burning arrows
             Try(() => mission.AddMissionBehavior(new RegimentsMissionLogic())); // Granite Guard: Suppressed!, Dig in!; Immortals: Undying Will
             Try(() => mission.AddMissionBehavior(new BannerAurasMissionLogic())); // standards: Lammasu's Beard ward and magic resistance, Molten Bull fire

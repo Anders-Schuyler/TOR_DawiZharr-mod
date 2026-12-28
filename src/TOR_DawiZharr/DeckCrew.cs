@@ -39,6 +39,11 @@ namespace TOR_DawiZharr
         // a crewman bound for a deck spot within BlockedReach who comes this close to one of the gun's ladder feet
         // climbs from there.
         private const float LadderReach = 1.3f;
+        // On a slope (Anders 2026-12-28: "the engineers were having a difficult time ... mounting the artillery when placed on slopping terrain"):
+        // the ground on the uphill side can be as high as the deck, so who is on the gun is asked of what lies under his feet (OnGun), not of
+        // his height alone; until then a man uphill was taken for one on the deck and left pushing at the carriage. And whatever stops him,
+        // one who has stood still this long on the ground within BlockedReach of his spot climbs from there.
+        private const float StuckAfter = 2f;
         private const float LeaveDelay = 1.5f;      // not at or heading for a deck point this long: down he goes
         private const string LadderFoot = "dz_ladder_foot_";
         /// <summary>Deck floors not named in the gun's prefab, loaded here onto its still "dz_platform"
@@ -99,6 +104,8 @@ namespace TOR_DawiZharr
         private readonly HashSet<TOR_Core.BattleMechanics.Artillery.ArtilleryRangedSiegeWeapon> _seen = new();
         private readonly List<Gun> _guns = new();
         private readonly Dictionary<Agent, Climber> _crew = new();
+        private readonly Dictionary<Agent, float> _still = new();     // seconds a man on the ground, bound for a deck spot, has not moved
+        private int _uphill, _stuck;
         private float _sinceScan;
         private int _lifts, _falls, _downs, _playerLifts, _abandoned, _reseats, _fallsLogged, _blocked, _blockedLogged;
         private readonly Dictionary<string, int> _fallsAt = new Dictionary<string, int>();
@@ -143,7 +150,8 @@ namespace TOR_DawiZharr
                 ModLog.Info("deck crew: " + _lifts + " climbs onto a deck (" + _blocked + " from against the carriage), "
                             + _falls + " fell back to the ground (" + _reseats + " put on while using the point from below), "
                             + _downs + " came down a ladder, " + _abandoned + " climbs given up (no longer bound for"
-                            + " the deck), the player put up " + _playerLifts + " times; falls by point: "
+                            + " the deck), the player put up " + _playerLifts + " times; " + _uphill + " climbed from uphill ground as high as the deck, "
+                            + _stuck + " after standing still on the way; falls by point: "
                             + string.Join(", ", _fallsAt.Select(kv => kv.Key + " " + kv.Value)));
         }
 
@@ -488,7 +496,8 @@ namespace TOR_DawiZharr
                 }
             }
             else if (c != null) c.Stopped = 0f;
-            if (a.Position.z >= target.z - Below) return;
+            bool level = a.Position.z >= target.z - Below;
+            if (level && (sp.UserAgent == a || c != null && c.OnDeck || OnGun(gun, a))) { _still.Remove(a); return; }
             var key = gun.Name + " " + sp.GameEntity.Name;
             float dist = a.Position.AsVec2.Distance(target.AsVec2);
             // Using the point from below it: the gunner walks to his spot and starts using it from the ground under
@@ -515,7 +524,16 @@ namespace TOR_DawiZharr
                 _fallsAt[key] = (_fallsAt.TryGetValue(key, out int n) ? n : 0) + 1;
                 c.OnDeck = false;
             }
-            if (dist > Reach && dist <= BlockedReach && (AtLadderFoot(gun, a) || AgainstCarriage(gun, a, target)))
+            float still = a.Velocity.AsVec2.Length < 0.2f ? (_still.TryGetValue(a, out float s) ? s : 0f) + dt : 0f;
+            _still[a] = still;
+            bool against = dist > Reach && dist <= BlockedReach && (AtLadderFoot(gun, a) || AgainstCarriage(gun, a, target));
+            if (!against && dist > Reach && dist <= BlockedReach && still >= StuckAfter)
+            {
+                if (_stuck++ < 4)
+                    ModLog.Info("deck crew: " + key + ": a crewman stood still " + dist.ToString("0.00") + " m from it on the ground, " + (a.Position.z - target.z).ToString("0.00")
+                                + " m above it, and climbs on from there");
+            }
+            else if (against)
             {
                 _blocked++;
                 if (_blockedLogged++ < 6)
@@ -535,6 +553,9 @@ namespace TOR_DawiZharr
             c.Left = ClimbSeconds;
             c.Away = 0f;
             _crew[a] = c;
+            _still.Remove(a);
+            if (level && _uphill++ == 0)
+                ModLog.Info("deck crew: " + key + ": a crewman climbs from uphill ground " + (a.Position.z - target.z).ToString("0.00") + " m above the spot, " + dist.ToString("0.00") + " m from it");
             PlayClimb(a);
         }
 
@@ -586,12 +607,13 @@ namespace TOR_DawiZharr
                 if (looked != null)
                 {
                     var pilot = rsw.PilotStandingPoint;
-                    if (wanted != null && !wanted.IsDisabled) sp = wanted;
-                    else if (pilot != null && !pilot.IsDisabled && gun.DeckPoints.Contains(pilot)) sp = pilot;
+                    // the gunner's place is the only one he may take (CrewStrength.GunnerOnlyForPlayer)
+                    if (pilot != null && !pilot.IsDisabled && gun.DeckPoints.Contains(pilot)) sp = pilot;
+                    else if (wanted != null && !wanted.IsDisabled) sp = wanted;
                 }
                 var top = sp.GameEntity.GlobalPosition;
                 float dist = top.AsVec2.Distance(a.Position.AsVec2);
-                if (dist > BlockedReach || a.Position.z >= top.z - Below) continue;
+                if (dist > BlockedReach || a.Position.z >= top.z - Below && OnGun(gun, a)) continue;
                 bool near = looked != null || (!jump && dist <= PlayerClimbReach) || AtLadderFoot(gun, a) || AgainstCarriage(gun, a, top);
                 if (!near)
                 {
@@ -624,6 +646,15 @@ namespace TOR_DawiZharr
             return false;
         }
 
+        /// <summary>He stands on the gun: on a face of its floors, or with its collision under his feet.</summary>
+        private bool OnGun(Gun gun, Agent a)
+        {
+            var at = a.Position + new Vec3(0f, 0f, 0.1f);
+            if (Mission.Scene.GetNavigationMeshForPosition(ref at, out int face, 0.6f, false) != UIntPtr.Zero && gun.Floors.Any(f => f.Has(face))) return true;
+            return gun.Weapon.IsValid && Mission.Scene.RayCastForClosestEntityOrTerrain(a.Position + new Vec3(0f, 0f, 0.3f), a.Position - new Vec3(0f, 0f, 0.4f), out float _, out WeakGameEntity under, 0.05f)
+                   && under.IsValid && under.Root == gun.Weapon.Root;
+        }
+
         /// <summary>The gun's own collision lies within BlockedFeel of the crewman, toward his spot.</summary>
         private static bool AgainstCarriage(Gun gun, Agent a, Vec3 target)
         {
@@ -636,14 +667,19 @@ namespace TOR_DawiZharr
                 var dir = to.Normalized();
                 var from = a.Position + new Vec3(0f, 0f, 0.5f);
                 var ahead = from + new Vec3(dir.x * BlockedFeel, dir.y * BlockedFeel, 0f);
-                if (!scene.RayCastForClosestEntityOrTerrain(from, ahead, out float d, out WeakGameEntity hit, 0.15f)) return false;
-                return hit.IsValid && hit.Root == gun.Weapon.Root;
+                if (Hits(scene, gun, from, ahead)) return true;
+                // on a slope the level look meets the hillside, or passes over a gun that lies lower: look along the ground too
+                ahead.z = scene.GetTerrainHeight(ahead.AsVec2) + 0.5f;
+                return Math.Abs(ahead.z - from.z) > 0.1f && Math.Abs(ahead.z - from.z) < 1.2f && Hits(scene, gun, from, ahead);
             }
             catch
             {
                 return false;
             }
         }
+
+        private static bool Hits(Scene scene, Gun gun, Vec3 from, Vec3 to) =>
+            scene.RayCastForClosestEntityOrTerrain(from, to, out float _, out WeakGameEntity hit, 0.15f) && hit.IsValid && hit.Root == gun.Weapon.Root;
 
         private void Update(float dt)
         {
@@ -700,7 +736,10 @@ namespace TOR_DawiZharr
                 float d = p.AsVec2.DistanceSquared(a.Position.AsVec2);
                 if (d < bestDist) { bestDist = d; best = p; }
             }
-            // the ladder foot's own height (it stands on what the gun stands on); with no ladder, straight down to the gun's foot
+            // the ladder foot's own height (it stands on what the gun stands on); with no ladder, straight down to the gun's foot. On a slope that can be
+            // inside the hill: up to the terrain then (the terrain, not the ground height, which counts the gun's own deck)
+            float ground = Mission.Scene.GetTerrainHeight(best.AsVec2);
+            if (ground > best.z && ground < best.z + 1.5f) best.z = ground;
             a.TeleportToPosition(best);
             EndClimb(a);
             _downs++;

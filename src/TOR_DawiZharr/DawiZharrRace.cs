@@ -230,6 +230,7 @@ namespace TOR_DawiZharr
         /// their own: without this the recruitment panel showed only the hobgoblins' spears, the body below the picture (Anders's
         /// play test 2026-12-26). The game takes these pictures at scale 1 whatever the race's size (CharacterSpawner), so a hobgoblin
         /// is as tall as a goblin there and gets the goblin's figure. The ogre stands on the orc skeleton, which TOR leaves alone.
+        /// A Bull Centaur's head is 0.25 m above a man's at scale 1 (2026-12-28, by his skeleton; not seen in game yet): his camera goes up.
         /// </summary>
         [HarmonyPatch]
         internal static class Portrait
@@ -257,7 +258,7 @@ namespace TOR_DawiZharr
                 {
                     if (camera == null || characterCode == null) return;
                     string race = FaceGen.GetRaceNames()?.ElementAtOrDefault(characterCode.Race);
-                    float lower = race == Id ? 0.22f : race == "hobgoblin" ? 0.5f : 0f;
+                    float lower = race == Id ? 0.22f : race == "hobgoblin" ? 0.5f : race == BullCentaur.RaceId ? -0.25f : 0f;
                     if (lower == 0f) return;
                     var frame = camera.Frame;
                     frame.origin.z -= lower;

@@ -127,6 +127,24 @@ Daemons of fire in iron plate, forged by the Daemonsmiths. Enemies close to them
 
 <!-- end table -->
 
+## Bull Centaurs
+
+Half dwarf, half bull, and holy to Hashut. They fight as cavalry and gallop as fast, and they run down the men in front of them. They cannot climb ladders. The Taskmaster lends them from the rank of Hellforge Castellan, at 75 Blackshard each, 5 to 15 a week. The lords of the Disciples of Hashut have their own.
+
+<!-- table: troops bull centaurs -->
+
+| Troop | Tier | Fights as | Rises to | Blackshard to rise to it |
+|---|---|---|---|---|
+| Bull Centaur | 6 | rider | Bull Centaur Render | none |
+| Bull Centaur Render | 7 | rider | Bull Centaur Ba'hal | 20 |
+| Bull Centaur Ba'hal | 8 | rider | last of the line | 60 |
+
+<!-- end table -->
+
+- **Bull Centaur:** axe and shield.
+- **Render:** a great axe, which cuts on into the next man.
+- **Ba'hal:** a halberd, which does the same and reaches farther.
+
 ## Regiments of Renown
 
 Four villages have a famous regiment. One or two of the notables there offer its first troop.

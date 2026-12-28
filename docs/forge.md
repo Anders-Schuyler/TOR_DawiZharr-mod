@@ -28,7 +28,7 @@ Arms and armour are always there. Troops, guns and steam engines come in **once 
 | none | | Forge-Thralls, slaves, Ogre Loaders, tier 1 to 4 gear |
 | 1 Overseer | the first hunt of the slave revolt, clan tier 1 | Black Orcs, the Magma Cannon, tier 5 weapons and armour |
 | 2 Taskmaster | the second hunt, clan tier 2 | the Deathshrieker, tier 6 weapons, most of the Infernal Guard's arms, the greatest standards |
-| 3 Hellforge Castellan | the third hunt, clan tier 3 | the Dreadquake Mortar, tier 6 armour, molten helms |
+| 3 Hellforge Castellan | the third hunt, clan tier 3 | the Dreadquake Mortar, [Bull Centaurs](troops.md#bull-centaurs), tier 6 armour, molten helms |
 | 4 Despot of Zharr | rank 3 and 3 Edicts met | the steam engines |
 | 5 Hand of the Tower | 6 Edicts met | the clan leaders' own weapons and armour; your steam engines may be made Hellbound |
 
@@ -37,7 +37,7 @@ The hunts and the Edicts are explained under [The slave economy](slaves.md). The
 ## What things cost
 
 - **Slaves and Ogre Loaders:** gold only.
-- **Forge-Thrall:** 10 Blackshard. **Black Orc:** 25.
+- **Forge-Thrall:** 10 Blackshard. **Black Orc:** 25. **Bull Centaur:** 75.
 - **Arms and armour:** their price in gold, and one Blackshard for every 400 denars of worth, at least one. The five pieces of Infernal Guard armour come to about 327 Blackshard and some 130,000 denars. Only the Slave-Cast pistol and its shot cost gold alone.
 - **The clan leaders' own pieces:** for a Hand of the Tower, one of each on a visit. Astragoth's walker is not for sale.
 - **The great guns:** one of each a week in each town.

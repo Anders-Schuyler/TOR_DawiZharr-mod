@@ -73,6 +73,8 @@ namespace TOR_DawiZharr
         private static int EngineerPrice => DzSettings.EngineerBlackshard;
         private const string KdaaiId = "tor_cd_kdaai_fireborn";
         private static int KdaaiPrice => DzSettings.KdaaiBlackshard; // one a week (Stock)
+        private const int BullCentaurRank = 3; // Hellforge Castellan (Anders 2026-12-28)
+        private static int BullCentaurPrice => DzSettings.BullCentaurBlackshard;
         // Thralls cost gold only, below the culture's basic recruit (Anders 2026-12-10: "shouldn't cost blackshard only
         // gold. cheaper than a basic troop recruit"): this share of what the basic troop costs the player to recruit.
         private static float GoblinThrallShare => DzSettings.GoblinThrallGoldShare;
@@ -411,7 +413,7 @@ namespace TOR_DawiZharr
                 "{=dz_forge_muster_open}{DZ_ORCS} Apprentices of the Infernal Engineers cost {DZ_ENGINEER_PRICE} Blackshard a head. Goblin slaves go for {DZ_GOBLIN_PRICE} denars, orc slaves for {DZ_ORCSLAVE_PRICE}: chained fodder to walk in front of your guns, not worth a shard. Ogre loaders in their red masks, broken to haul shot and rockets to the engines, {DZ_LOADER_PRICE}; they load, they never fire.",
                 SetMusterText, null, Priority, null);
             starter.AddDialogLine("dz_forge_muster_daemons", "dz_forge_muster_daemons", HubReturn,
-                "{=dz_forge_muster_daemons}{DZ_KDAAI}{DZ_MACHINE} You have {DZ_SHARDS} Blackshard. Take what you can pay for.",
+                "{=dz_forge_muster_daemons2}{DZ_KDAAI}{DZ_CENTAURS}{DZ_MACHINE} You have {DZ_SHARDS} Blackshard. Take what you can pay for.",
                 SetShardText, OpenRecruitScreen, Priority, null);
 
             // arms, armour and the great guns (OurGuns.All) for gold and Blackshard, by Standing (ForgeShop)
@@ -520,6 +522,7 @@ namespace TOR_DawiZharr
                     : id == GoblinThrallId ? MBRandom.RandomInt(GoblinThrallStockMin, GoblinThrallStockMax + 1)
                     : id == OrcThrallId ? MBRandom.RandomInt(OrcThrallStockMin, OrcThrallStockMax + 1)
                     : id == OgreId ? MBRandom.RandomInt(OgreStockMin, OgreStockMax + 1)
+                    : id == BullCentaur.FirstTroop ? MBRandom.RandomInt(DzSettings.BullCentaurStockMin, Math.Max(DzSettings.BullCentaurStockMin, DzSettings.BullCentaurStockMax) + 1)
                     : 1;
                 _stock[key] = left;
             }
@@ -766,6 +769,7 @@ namespace TOR_DawiZharr
         private static readonly (string Id, int Price)[] MusterTroops =
         {
             (BlackOrcId, BlackOrcPrice), (EngineerId, EngineerPrice), (GoblinThrallId, 0), (OrcThrallId, 0), (OgreId, 0), (KdaaiId, KdaaiPrice),
+            (BullCentaur.FirstTroop, BullCentaurPrice),
             // these cost gold besides (MachineCampaignBehavior.PriceGold)
             (IronDaemonMissionLogic.IronDaemonTroop, MachineCampaignBehavior.PriceShards), (IronDaemonMissionLogic.DaemonsTongueTroop, MachineCampaignBehavior.PriceShards),
         };
@@ -777,11 +781,11 @@ namespace TOR_DawiZharr
         /// <summary>The Muster's own party screen, where a machine may change hands.</summary>
         internal static bool IsMuster(PartyScreenLogic logic) => logic?.LeftPartyName?.ToString() == MusterName.ToString();
 
-        /// <summary>What the Forge has for this player: Black Orcs from Overseer, the machine only for a Despot of Zharr, the K'daai only for
+        /// <summary>What the Forge has for this player: Black Orcs from Overseer, Bull Centaurs from Hellforge Castellan, the machine only for a Despot of Zharr, the K'daai only for
         /// a Fanatic of Hashut.</summary>
         private int MusterStock(Settlement settlement, string id) =>
             id == KdaaiId && !EdictsBehavior.IsHashutFanatic() ? 0
-            : SlaveRevoltBehavior.Rank() < (id == BlackOrcId ? BlackOrcRank : MachineCampaignBehavior.IsMachineId(id) ? MachineCampaignBehavior.PlayerRank : 0) ? 0 : Stock(settlement, id);
+            : SlaveRevoltBehavior.Rank() < (id == BlackOrcId ? BlackOrcRank : id == BullCentaur.FirstTroop ? BullCentaurRank : MachineCampaignBehavior.IsMachineId(id) ? MachineCampaignBehavior.PlayerRank : 0) ? 0 : Stock(settlement, id);
 
         private bool HasMusterStock(out TextObject why)
         {
@@ -830,8 +834,22 @@ namespace TOR_DawiZharr
                 .SetTextVariable("PLACES", KdaaiCampaign.Places).SetTextVariable("ROOM", PartyRoom()).ToString();
         }
 
+        // What he says of the Bull Centaurs: nothing of a price to a player who may not have them yet.
+        private string BullCentaurText(Settlement settlement)
+        {
+            var troop = Troop(BullCentaur.FirstTroop);
+            if (troop == null || settlement == null) return "";
+            if (SlaveRevoltBehavior.Rank() < BullCentaurRank)
+                return " " + new TextObject("{=dz_forge_centaur_rank}The Bull Centaurs of Hashut's temples answer to none below a {RANK}.").SetTextVariable("RANK", SlaveRevoltBehavior.RankName(BullCentaurRank));
+            int left = Stock(settlement, BullCentaur.FirstTroop);
+            return " " + (left <= 0 ? new TextObject("{=dz_forge_centaur_sold}The temple sends no more Bull Centaurs this week.")
+                : new TextObject("{=dz_forge_centaur_offer}The temple lends me its Bull Centaurs, {COUNT} this week, at {PRICE} Blackshard a head.")
+                    .SetTextVariable("COUNT", left).SetTextVariable("PRICE", EdictsBehavior.Markup(BullCentaurPrice)));
+        }
+
         private bool SetMusterText()
         {
+            MBTextManager.SetTextVariable("DZ_CENTAURS", BullCentaurText(Settlement.CurrentSettlement));
             MBTextManager.SetTextVariable("DZ_KDAAI", KdaaiText(Settlement.CurrentSettlement));
             MBTextManager.SetTextVariable("DZ_MACHINE", MachineText(Settlement.CurrentSettlement));
             MBTextManager.SetTextVariable("DZ_ORCS", SlaveRevoltBehavior.Rank() >= BlackOrcRank

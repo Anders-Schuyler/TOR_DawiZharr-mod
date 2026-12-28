@@ -47,6 +47,6 @@ A gun loads at full speed only with a **full crew**. With fewer men it takes lon
 1. Guns are for **field battles**, not for sieges.
 2. Open the ability menu (Q), choose the gun, and place it. High ground with a clear view is best.
 3. Keep **at least three gun crew in one formation**. Then they take their places on their own.
-4. To aim yourself, walk to the gun and take the gunner's place. A **glowing ring** on the ground shows where the shot will land.
+4. To aim yourself, walk to the gun and take the gunner's place, the only one open to you: loading is your crew's work. A **glowing ring** on the ground shows where the shot will land.
 5. **Mind the nearest distance.** A Dreadquake cannot hit what is closer than about 40 metres, a Deathshrieker about 60. Put infantry in front.
 6. Your crews hold their fire when a shot would hit as many friends as enemies. When you aim, no one stops you.

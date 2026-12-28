@@ -8,7 +8,7 @@ Far from the Plain of Zharr, an expedition of chaos dwarfs has driven the Red Ey
 
 | Clan | Leader | Known for | In his armies |
 |---|---|---|---|
-| Disciples of Hashut | High Priest Astragoth Ironhand, who rules the kingdom | magic, and Astragoth's walker | wolf riders, great weapons |
+| Disciples of Hashut | High Priest Astragoth Ironhand, who rules the kingdom | magic, and Astragoth's walker | [Bull Centaurs](troops.md#bull-centaurs), wolf riders, great weapons |
 | The Legion of Azgorh | Sorcerer-Prophet Drazhoath the Ashen | K'daai and Fireglaives | more Infernal Guard than anyone |
 | The Warhost of Zharr | Overlord Zhatan the Black | the most guns | Blunderbussers, engineers, Ogre Loaders |
 

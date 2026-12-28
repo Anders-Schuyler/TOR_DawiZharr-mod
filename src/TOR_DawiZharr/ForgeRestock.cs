@@ -123,8 +123,10 @@ namespace TOR_DawiZharr
                 int orcLoaders = party.MemberRoster.GetTroopRoster().Where(e => e.Character.StringId == DzSlaveRevoltQuest.GunSlaveId).Sum(e => e.Number);
                 int wanted = Math.Min(guns, DawiZharrArtillery.GunsFor(leader.StringId).Sum(g => g.Charges)) - orcLoaders;
                 int loaders = wanted > 0 ? Buy(party, leader, GunLoaders.OgreId, GunLoaders.OgreId, wanted) : 0;
-                if (orcs + engineers + loaders > 0)
-                    ModLog.Info($"forge restock: {party.Name} bought {orcs} Black Orcs, {engineers} engineers and {loaders} Ogre Loaders at {settlement.Name}");
+                // Astragoth's clan alone keeps Bull Centaurs (Anders 2026-12-24); every tier of the line counts
+                int centaurs = leader.Clan.StringId == BullCentaur.ClanId ? Buy(party, leader, BullCentaur.FirstTroop, BullCentaur.TroopPrefix, DzSettings.BullCentaurPerDisciplesParty) : 0;
+                if (orcs + engineers + loaders + centaurs > 0)
+                    ModLog.Info($"forge restock: {party.Name} bought {orcs} Black Orcs, {engineers} engineers, {loaders} Ogre Loaders and {centaurs} Bull Centaurs at {settlement.Name}");
                 Campaign.Current.GetCampaignBehavior<DawiZharrArtilleryBehavior>()?.LordBuys(party, leader, settlement);
                 MachineCampaignBehavior.Current?.LordBuys(party, leader, settlement);
             }

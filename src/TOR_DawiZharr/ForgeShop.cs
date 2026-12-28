@@ -76,8 +76,8 @@ namespace TOR_DawiZharr
             // the Black Orcs' own arms and boots, and the light pieces an Acolyte starts in (review 2026-12-27: both had come on sale by themselves,
             // the orcs' before their models were published)
             "tor_cd_weapon_black_orc_", "tor_cd_leg_black_orc_", "tor_cd_body_acolyte_", "tor_cd_head_acolyte_", "tor_cd_leg_acolyte_",
-            // the Bull Centaur's arms, sized for his hands (2026-12-27)
-            "tor_cd_weapon_bull_centaur_", "tor_cd_weapon_shield_bull_centaur_" };
+            // the Bull Centaur's body and armour, worn as items, and his arms, sized for his hands (2026-12-27)
+            "tor_cd_bull_centaur_", "tor_cd_weapon_bull_centaur_", "tor_cd_weapon_shield_bull_centaur_" };
 
         // Sold for gold alone, no Blackshard: the practice pistol and its shot, so a new character can train the
         // gunpowder skill before earning any shards (Anders 2026-12-07).

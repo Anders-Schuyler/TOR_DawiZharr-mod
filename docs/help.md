@@ -47,7 +47,7 @@ You must be a [Fanatic of Hashut](hashut.md#devotion), or this week's are sold.
 - This is the first public version. Much of its balance comes from calculation and will change with what players report.
 - Taking the mod out of a running campaign breaks that save.
 - The great guns stand only in field battles, and steam engines never storm walls.
-- Bull Centaurs are not in the mod yet.
+- All three kinds of Bull Centaur wear the same armour for now.
 
 ## Credits and licence
 

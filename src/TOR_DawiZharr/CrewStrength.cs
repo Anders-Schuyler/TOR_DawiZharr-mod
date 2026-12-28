@@ -125,10 +125,30 @@ namespace TOR_DawiZharr
                 foreach (var sp in weapon.StandingPoints)
                     if (sp != null && sp.GameEntity.IsValid)
                         (IsHelperPlace(sp) ? gun.Helpers : gun.Own).Add(sp);
+                GunnerOnlyForPlayer(weapon);
                 if (_logged.Add(spec.Name)) ModLog.Info("crew strength: " + spec.Name + " wants a crew of " + (TorCrew + gun.Helpers.Count) + ", at least " + spec.MinCrew);
                 if (gun.Helpers.Count > 0) _guns.Add(gun);
             }
         }
+
+        /// <summary>The player is the gunner or nothing (Anders 2026-12-28): shells, loading, waiting and helping are his men's work. The
+        /// game's own switch: it shuts out the player alone, and all these places alike, so the order in which AI men choose them stays.</summary>
+        private static void GunnerOnlyForPlayer(ArtilleryRangedSiegeWeapon weapon)
+        {
+            var pilot = weapon.PilotStandingPoint;
+            if (pilot == null) return;
+            int shut = 0;
+            foreach (var sp in weapon.StandingPoints)
+            {
+                if (sp == null || sp == pilot) continue;
+                sp.SetIsDisabledForPlayersSynched(true);
+                shut++;
+            }
+            if (!_shutTold) ModLog.Info("crew strength: the player may take the gunner's place only; " + shut + " other places of the " + weapon.DisplayName + " are shut to him");
+            _shutTold = true;
+        }
+
+        private static bool _shutTold;
 
         internal static bool IsHelperPlace(StandingPoint sp) => !TorTags.Any(t => sp.GameEntity.HasTag(t));
 

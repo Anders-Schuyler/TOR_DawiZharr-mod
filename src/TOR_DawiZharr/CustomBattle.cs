@@ -118,10 +118,6 @@ namespace TOR_DawiZharr
         [HarmonyPatch]
         internal static class HideNonSoldiers
         {
-            // a slave by occupation, but a battle troop: loads the Dreadquake and Deathshrieker (GunSlaves.cs; Anders
-            // 2026-12-17: the loader was missing from the picks)
-            private static bool SlaveSoldier(string id) => id == GunLoaders.OgreId;
-
             private static bool Prepare() => Found(TargetMethod(), "the troop filter");
 
             private static MethodBase TargetMethod()
@@ -134,7 +130,6 @@ namespace TOR_DawiZharr
             {
                 if (!__result || o == null || o.Culture?.StringId != CultureGaps.CultureId) return;
                 // heroes (the commanders) and townsfolk, caravan masters and other non-soldiers
-                if (SlaveSoldier(o.StringId)) return;
                 // the Iron Daemon and the Daemon's Tongue are picked as cavalry, once their models are published
                 if (IronDaemonMissionLogic.IsMachineTroop(o) && !IronDaemonMissionLogic.Published) { __result = false; return; }
                 if (Commanders.Contains(o.StringId) || o.IsHero || Civilians.Value.Contains(o.StringId))
@@ -183,7 +178,7 @@ namespace TOR_DawiZharr
                         "tor_cd_infernal_guard_initiate", "tor_cd_infernal_guard" },
                 new[] { "tor_cd_hobgoblin_archer", "tor_cd_hobgoblin_marksman", "tor_cd_blunderbusser", "tor_cd_blunderbusser_veteran",
                         "tor_cd_infernal_guard_fireglaive" },
-                new[] { "tor_cd_hobgoblin_wolf_lancer" },
+                new[] { "tor_cd_hobgoblin_wolf_lancer", "tor_cd_bull_centaur", "tor_cd_bull_centaur_render", "tor_cd_bull_centaur_bahal" },
                 new[] { "tor_cd_hobgoblin_wolf_raider", "tor_cd_hobgoblin_wolf_ravager", "tor_cd_hobgoblin_khan_guard" },
             };
 

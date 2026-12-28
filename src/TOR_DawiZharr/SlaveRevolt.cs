@@ -218,7 +218,7 @@ namespace TOR_DawiZharr
         {
             1 => new TextObject("{=dz_revolt_unlock_1d}The Forge will sell you Black Orcs, the Magma Cannon and its better arms."),
             2 => new TextObject("{=dz_revolt_unlock_2}The foundry will sell you the Deathshrieker, and the Forge the arms and armour of the Infernal Guard."),
-            3 => new TextObject("{=dz_revolt_unlock_3b}The foundry will sell you the Dreadquake Mortar, the Forge its finest work, and the Tower of Zharr knows your name. The Red Eye will not trouble these pens again."),
+            3 => new TextObject("{=dz_revolt_unlock_3c}The foundry will sell you the Dreadquake Mortar, the Forge its finest work, the temple will lend you its Bull Centaurs, and the Tower of Zharr knows your name. The Red Eye will not trouble these pens again."),
             4 => IronDaemonMissionLogic.Published
                 ? new TextObject("{=dz_revolt_unlock_4c}The Forge will sell you the daemon engine in its yard, if you have a place for it among your guns.")
                 : new TextObject("{=dz_revolt_unlock_4d}The Tower counts you among its despots."),

@@ -59,6 +59,8 @@ namespace TOR_DawiZharr
         public static int EngineerBlackshard = 10;
         [Setting("The Forge Muster", 0, 5000, "Blackshard for one K'daai Fireborn at the Forge Muster.")]
         public static int KdaaiBlackshard = 100;
+        [Setting("The Forge Muster", 0, 5000, "Blackshard for one Bull Centaur at the Forge Muster.")]
+        public static int BullCentaurBlackshard = 75;
         [Setting("The Forge Muster", 0.05, 3, "A goblin thrall's price in denars, as a share of what the culture's basic recruit costs you.")]
         public static float GoblinThrallGoldShare = 0.4f;
         [Setting("The Forge Muster", 0.05, 3, "An orc thrall's price in denars, as a share of what the culture's basic recruit costs you.")]
@@ -71,6 +73,10 @@ namespace TOR_DawiZharr
         public static int EngineerStockMin = 2;
         [Setting("The Forge Muster", 0, 200, "Engineers a week: at most.")]
         public static int EngineerStockMax = 4;
+        [Setting("The Forge Muster", 0, 200, "Bull Centaurs a week: at least.")]
+        public static int BullCentaurStockMin = 5;
+        [Setting("The Forge Muster", 0, 200, "Bull Centaurs a week: at most.")]
+        public static int BullCentaurStockMax = 15;
         [Setting("The Forge Muster", 0, 200, "Goblin thralls a week: at least.")]
         public static int GoblinThrallStockMin = 10;
         [Setting("The Forge Muster", 0, 200, "Goblin thralls a week: at most.")]
@@ -171,6 +177,15 @@ namespace TOR_DawiZharr
         public static int KdaaiPerLordParty = 3;
         [Setting("K'daai", 0, 50, "The most K'daai a party of Drazhoath's clan takes from the shrine.")]
         public static int KdaaiPerLegionParty = 6;
+
+        [Setting("Bull Centaurs", 0, 1000, "Hit points a Bull Centaur has beyond a man of his level: he is rider and horse in one.")]
+        public static int BullCentaurHitPoints = 150;
+        [Setting("Bull Centaurs", 0.5, 3, "A Bull Centaur's running speed in battle, times this (1 is a man's; at 1.9 he keeps up with cavalry).")]
+        public static float BullCentaurSpeedFactor = 1.9f;
+        [Setting("Bull Centaurs", 0, 300, "How hard a Bull Centaur at a gallop hits the men he runs down, as a horse's charge damage (horses 10 to 30, demigryphs 70). 0 stops it.")]
+        public static float BullCentaurCharge = 60f;
+        [Setting("Bull Centaurs", 0, 50, "Bull Centaurs a lord of the Disciples of Hashut fills his party up to at a Forge.")]
+        public static int BullCentaurPerDisciplesParty = 5;
 
         // ---------- the reading
 
